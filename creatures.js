@@ -34,7 +34,7 @@ function dessinerRonce(n) {
   rond(c, n.x - 5, n.y - 3, 1.5, '#7c2a30'); rond(c, n.x + 7, n.y + 1, 1.3, '#7c2a30'); // quelques baies sombres
   c.restore();
 }
-// Flaques de venin laissées par Gueule-de-Vase
+// Flaques de venin laissées par Prince Pustule
 function dessinerFlaques() {
   for (const f of etat.flaques || []) {
     if (!estVisible(f.x, f.y)) continue;

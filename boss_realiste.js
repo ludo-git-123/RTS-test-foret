@@ -1,7 +1,7 @@
 // =====================================================================
 // BOSS « RÉALISTES » (même style que les animaux « Réaliste 2 ») :
-// vipère Écaille-Noire, crapaud Gueule-de-Vase, hérisson Pique-Cendre, Mère-Ronce, racine, cœur de ronces,
-// ours Grondebois et glouton Mâchefer (vrai dessin de l'animal + détails de boss ; ronces au cou tant qu'ils sont ensorcelés).
+// vipère Mamie Venin, crapaud Prince Pustule, hérisson Pique-Fesses, Mère-Ronce, racine, cœur de ronces,
+// ours Miel-de-Guerre et Glouton Boulimique (vrai dessin de l'animal + détails de boss ; ronces au cou tant qu'ils sont ensorcelés).
 // Chaque boss est dessiné UNE fois par image d'animation dans une image en cache (comme les animaux), puis
 // simplement affiché : on peut mettre beaucoup de détails sans faire baisser les FPS.
 // Seuls quelques petits effets sont dessinés en direct (langue, lueurs, gorge) : très peu coûteux.
@@ -61,7 +61,7 @@ const BOSS2 = (function () {
   }
   function courbe(x0, y0, cx, cy, x1, y1, n) { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]); } return o; }
 
-  // ---------------------------------------------------------------- VIPÈRE (Écaille-Noire)
+  // ---------------------------------------------------------------- VIPÈRE (Mamie Venin)
   function vipere(c, ph, yr) {
     semer(11);
     const t = ph * Math.PI * 2, N = 34, P = [], T = [];
@@ -113,7 +113,7 @@ const BOSS2 = (function () {
     return { hx, hy, ha };
   }
 
-  // ---------------------------------------------------------------- CRAPAUD (Gueule-de-Vase)
+  // ---------------------------------------------------------------- CRAPAUD (Prince Pustule)
   function crapaud(c, ph, yr) {
     semer(23);
     const saut = ph > 0;                                                                // image 1 : pattes arrière tendues (en l'air)
@@ -162,7 +162,7 @@ const BOSS2 = (function () {
     return {};
   }
 
-  // ---------------------------------------------------------------- HÉRISSON (Pique-Cendre)
+  // ---------------------------------------------------------------- HÉRISSON (Pique-Fesses)
   function herisson(c, ph, yr, camp) {
     semer(37);
     const t = ph * Math.PI * 2, marche = ph > 0, pas = k => marche ? Math.sin(t + k) * 2.2 : 0, levee = k => marche ? Math.max(0, Math.cos(t + k)) * .9 : 0;

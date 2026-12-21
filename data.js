@@ -143,7 +143,7 @@ const CONFIG = {
   campagne: {
     // Déblocages : unité -> numéro de la mission à partir de laquelle elle est disponible (campagne seulement)
     deblocages: { tank: 3, ratel: 5 },
-    deblocageTexte: { tank: 'Libère Grondebois (mission 2)', ratel: 'Libère Mâchefer (mission 4)' },
+    deblocageTexte: { tank: 'Libère Miel-de-Guerre (mission 2)', ratel: 'Libère le Glouton Boulimique (mission 4)' },
     // Mode RPG : on part sans armée (bastion, castors et le ratel), on bâtit son armée pendant la mission,
     // et chaque mission gagnée donne des points pour améliorer le ratel (gardés d'une mission à l'autre)
     rpg: {
@@ -163,7 +163,7 @@ const CONFIG = {
     pvEnnemis: 1.12,       // PV des animaux des Ronces (×)
     pvBoss: 1.15,           // PV des boss (×)
     effectifs: 0.7,        // les animaux étant plus forts, les groupes prévus des missions en ont moins (×)
-    bossAllies: { pv: 0.7, degats: 0.7, taille: 0.7 }, // boss dans ton camp (Pique-Cendre, Grondebois et Mâchefer libérés) : PV et dégâts (×) — l'écureuil reste le héros principal (−30 % le 20/12/2026)
+    bossAllies: { pv: 0.7, degats: 0.7, taille: 0.7 }, // boss dans ton camp (Pique-Fesses, Miel-de-Guerre et le Glouton Boulimique libérés) : PV et dégâts (×) — l'écureuil reste le héros principal (−30 % le 20/12/2026)
     croissanceTroupes: 1,  // missions 3, 5 et 6 : une fois la liste de troupes prévue épuisée, chaque troupe a ce nombre d'animaux de plus que la précédente
     gloutonsEnnemis: 5,    // à partir de cette mission, les Ronces ont aussi des gloutons ensorcelés (dans les troupes qui grossissent)
     renfortsEnnemis: 1.2,  // nombre d'animaux dans chaque vague ou groupe des Ronces (×, arrondi)
@@ -201,22 +201,22 @@ const CONFIG = {
   boss: {
     // --- Nouvelle campagne (histoire.md) ---  libre : à 0 PV il n'est pas tué mais libéré, et rejoint le Lac
     //  skin : dessin simple propre à la créature · fixe : ne bouge pas · passif : n'attaque pas
-    machefer:    { nom: 'Mâchefer',    titre: 'gardien de la Pierre-Levée', type: 'ratel',  pv: 1500, degats: 1.5,  echelle: 1.35, libre: true, skin: 'machefer',
+    machefer:    { nom: 'Le Glouton Boulimique',    titre: 'gardien de la Pierre-Levée', type: 'ratel',  pv: 1500, degats: 1.5,  echelle: 1.35, libre: true, skin: 'machefer',
                    desc: 'Un glouton ensorcelé, féroce et rapide. Fais-le tomber : il sera libéré.' },
-    piqueCendre: { nom: 'Pique-Cendre', titre: 'héros du Lac',              type: 'tank',   pv: 1500, degats: 1.2,  echelle: 1.05, skin: 'herisson',
+    piqueCendre: { nom: 'Pique-Fesses', titre: 'héros du Lac',              type: 'tank',   pv: 1500, degats: 1.2,  echelle: 1.05, skin: 'herisson',
                    desc: 'Le vieux hérisson, héros du clan du Lac. S’il tombe, la mission est perdue.' },
-    ecailleNoire:{ nom: 'Écaille-Noire', titre: 'la vipère exilée',         type: 'soldat', pv: 3000, degats: 2.0,  echelle: 1.6,  skin: 'vipere', poison: true, libre: true,
+    ecailleNoire:{ nom: 'Mamie Venin', titre: 'la vipère exilée',         type: 'soldat', pv: 3000, degats: 2.0,  echelle: 1.6,  skin: 'vipere', poison: true, libre: true,
                    desc: 'Une vipère rapide et rancunière. Sa morsure empoisonne. Elle se soigne tant qu’un cœur de ronces tient, et disparaît parfois dans les ronces.' },
-    gueuleDeVase:{ nom: 'Gueule-de-Vase', titre: 'gardien du marais',       type: 'tireur', pv: 2200, degats: 1.8,  echelle: 1.7,  skin: 'crapaud', flaque: true,
+    gueuleDeVase:{ nom: 'Prince Pustule', titre: 'gardien du marais',       type: 'tireur', pv: 2200, degats: 1.8,  echelle: 1.7,  skin: 'crapaud', flaque: true,
                    desc: 'Un crapaud géant, fidèle à la vipère. Il crache un venin qui laisse des flaques toxiques.' },
     mereRonce:   { nom: 'La Mère-Ronce', titre: 'racine de la malédiction', type: 'tank',   pv: 3500, degats: 0,    echelle: 2.3,  skin: 'roncier', fixe: true, passif: true,
                    desc: 'Un roncier géant. Tant qu’une de ses racines tient, elle ne subit aucun dégât.' },
     racine:      { nom: 'Racine',      titre: 'racine de la Mère-Ronce',   type: 'tank',   pv: 750,  degats: 0,    echelle: 1.3,  skin: 'racine', fixe: true, passif: true,
                    desc: 'Une racine maudite. Détruis-la pour affaiblir la Mère-Ronce.' },
-    coeurRonce:  { nom: 'Cœur de ronces', titre: 'protège Écaille-Noire',  type: 'tank',   pv: 900,  degats: 0,    echelle: 1.5,  skin: 'coeur', fixe: true, passif: true,
-                   desc: 'Il soigne Écaille-Noire tant qu’il bat. Brise-le.' },
-    // --- Grondebois (ancien boss, repris dans la nouvelle campagne) ---
-    grondebois:  { nom: 'Grondebois',  titre: 'chef de guerre des Ronces', type: 'tank',   pv: 1700, degats: 1.64, echelle: 1.2, libre: true, skin: 'grondebois', // échelle 1.5 → 1.2 (−20 %) le 20/12/2026
+    coeurRonce:  { nom: 'Cœur de ronces', titre: 'protège Mamie Venin',  type: 'tank',   pv: 900,  degats: 0,    echelle: 1.5,  skin: 'coeur', fixe: true, passif: true,
+                   desc: 'Il soigne Mamie Venin tant qu’il bat. Brise-le.' },
+    // --- Miel-de-Guerre (ancien boss, repris dans la nouvelle campagne) ---
+    grondebois:  { nom: 'Miel-de-Guerre',  titre: 'chef de guerre des Ronces', type: 'tank',   pv: 1700, degats: 1.64, echelle: 1.2, libre: true, skin: 'grondebois', // échelle 1.5 → 1.2 (−20 %) le 20/12/2026
                    desc: 'Un ours colossal, ensorcelé par les ronces. Ses coups font 50 % de dégâts en plus. Fais-le tomber : il sera libéré.' }
   },
   // Déplacements naturels : départ et arrêt en douceur, demi-tour animé, pas calés sur la vitesse, petites différences entre animaux
@@ -706,29 +706,36 @@ function dessinerReliefs(c) {
   RELIEFS.forEach(z => {
     const { x, y, r } = z, ry = r * .8;
     const ell = (cx, cy, rx, rry) => { c.beginPath(); c.ellipse(cx, cy, rx, rry, 0, 0, Math.PI * 2); };
-    if (z.type === 'plateau') { // bloc surélevé : dessus plat, face de falaise en dessous, deux rampes d'accès (gauche et droite)
-      const h = 26; // hauteur de la falaise
-      ell(x + 14, y + h + 10, r * 1.02, ry * 1.02); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); // ombre au sol
-      c.beginPath(); c.ellipse(x, y + h, r, ry, 0, 0, Math.PI); c.lineTo(x - r, y); c.ellipse(x, y, r, ry, 0, Math.PI, 0, true); c.closePath(); // la face de la falaise
-      const f = c.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, brule ? '#3a322b' : '#6f6049'); f.addColorStop(.5, brule ? '#4b4239' : '#8a7858'); f.addColorStop(1, brule ? '#211c17' : '#4e4130'); c.fillStyle = f; c.fill();
-      c.strokeStyle = 'rgba(30,22,14,.35)'; c.lineWidth = 2; c.beginPath(); for (let i = 1; i < 14; i++) { const a = i / 14 * Math.PI, px = x + Math.cos(a) * r * .97, py = y + Math.sin(a) * ry * .97; c.moveTo(px, py + 2); c.lineTo(px + (i % 2 ? 2 : -2), py + h * (.55 + (i % 3) * .15)); } c.stroke(); // fissures
-      // rampes (gauche et droite) : une pente de terre tassée qui descend du bord du plateau jusqu'au sol, bordée de pierres, avec sa face de côté visible
+    if (z.type === 'plateau') { // plateau en 3D, comme les collines : dessus plat, falaise abrupte tout autour, deux rampes en pente douce (gauche et droite)
       let sd = Math.round(x * 3 + y * 5); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-      const terre = brule ? ['#5a5048', '#40372f'] : ['#b5a27a', '#8a7752'], flanc = brule ? '#2c251f' : '#5a4a36', pierre = brule ? ['#4a4440', '#6a635c'] : ['#8a8478', '#b3ad9f'];
-      for (const s of [-1, 1]) {
-        const w = 38, L = 92, xi = x + s * r * Math.sqrt(1 - (w / ry) ** 2) * .985, xo = x + s * (r + L); // xi : bord du plateau (en haut), xo : pied de la rampe (au sol, plus bas de h)
-        const P = t => [xi + (xo - xi) * t, h * t]; // position le long de la pente : x, et descente
-        c.beginPath(); c.moveTo(xi, y + w); c.lineTo(xo, y + w + h); c.lineTo(xi, y + w + h); c.closePath(); c.fillStyle = flanc; c.fill(); // face de côté (devant)
-        const g = c.createLinearGradient(xi, 0, xo, 0); g.addColorStop(0, terre[0]); g.addColorStop(1, terre[1]);
-        c.beginPath(); c.moveTo(xi, y - w); c.quadraticCurveTo((xi + xo) / 2, y - w + h * .42, xo, y - w + h); c.lineTo(xo + s * 10, y + w + h + 2); c.quadraticCurveTo((xi + xo) / 2, y + w + h * .5, xi, y + w); c.closePath(); c.fillStyle = g; c.fill(); // surface en pente, le pied s'évase un peu
-        c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.2; for (let t = .18; t < .95; t += .19) { const [px, dy] = P(t); c.beginPath(); c.moveTo(px, y - w + dy + 1); c.lineTo(px + s * 2, y + w + dy - 1); c.stroke(); } // marches tassées
-        c.strokeStyle = 'rgba(255,240,200,.12)'; for (let t = .2; t < .95; t += .19) { const [px, dy] = P(t); c.beginPath(); c.moveTo(px - s * 2, y - w + dy + 1); c.lineTo(px, y + w + dy - 1); c.stroke(); }
-        for (const bord of [-1, 1]) for (let t = .05; t <= 1; t += .13) { const [px, dy] = P(t), py = y + bord * (w + 2) + dy + (bord > 0 ? 1 : -1), rr = 3.2 + rnd() * 2.2; // pierres de bordure
-          c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(px + 1.5, py + 1.5, rr * 1.2, rr * .7, 0, 0, 7); c.fill();
-          c.fillStyle = pierre[0]; c.beginPath(); c.ellipse(px, py, rr * 1.15, rr * .75, 0, 0, 7); c.fill(); c.fillStyle = pierre[1]; c.beginPath(); c.ellipse(px - rr * .3, py - rr * .25, rr * .55, rr * .32, 0, 0, 7); c.fill(); }
+      const hz = (px, py) => hauteurPlateau(z, px, py), st = 2, Ls = [-.55, -.62, .56], H = PLATEAU.haut, L = PLATEAU.rampe;
+      const coul = brule ? { dessus: [104, 96, 86], roche: [74, 66, 58], terre: [98, 86, 74] } : { dessus: [150, 158, 98], roche: [132, 116, 90], terre: [172, 150, 108] };
+      c.save(); c.translate(20, 16); c.beginPath(); c.ellipse(x, y, r * 1.02, ry * 1.02, 0, 0, 7); c.fillStyle = 'rgba(0,0,0,.24)'; c.fill(); c.restore(); // ombre portée
+      for (let py = y - ry - 2; py <= y + ry + 4; py += st) for (let px = x - r - L; px <= x + r + L; px += st) {
+        const h = hz(px, py); if (h <= .3) continue;
+        const nx = (hz(px - st, py) - hz(px + st, py)) / (2 * st), ny = (hz(px, py - st) - hz(px, py + st)) / (2 * st) / .8, pente = Math.hypot(nx, ny), n = Math.hypot(nx, ny, 1);
+        let lum = Math.max(0, (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n) * .9 + .18 + (rnd() - .5) * .07;
+        const k = pente > 1.2 ? coul.roche : h < H - .5 ? coul.terre : coul.dessus; // falaise : roche ; rampe : terre tassée ; dessus : herbe rase
+        if (pente > 1.2) lum *= .85 + .15 * Math.sin((py - h) * .9 + Math.sin(px * .07) * 3); // strates dans la roche
+        const devant = Math.max(0, h - hz(px, py + st));
+        c.globalAlpha = Math.min(1, h / 4); c.fillStyle = `rgb(${Math.round(k[0] * lum)},${Math.round(k[1] * lum)},${Math.round(k[2] * lum)})`; c.fillRect(px, py - h, st + .6, st + devant + .6);
       }
-      ell(x, y, r, ry); const g = c.createRadialGradient(x - r * .3, y - ry * .35, r * .1, x, y, r); g.addColorStop(0, brule ? '#6e655b' : '#b9aa78'); g.addColorStop(1, brule ? '#4c443c' : '#9c8c60'); c.fillStyle = g; c.fill(); // dessus plat, opaque
-      c.strokeStyle = brule ? 'rgba(200,185,160,.45)' : 'rgba(235,222,170,.7)'; c.lineWidth = 3; c.stroke(); // arête éclairée du bord
+      c.globalAlpha = 1; c.lineCap = 'round';
+      for (const s of [-1, 1]) { // rampes : marches tassées et pierres de bordure, posées sur la pente
+        const rim = r * Math.sqrt(1 - (PLATEAU.large / ry) ** 2);
+        for (let t = .12; t < .95; t += .14) { const px = x + s * (rim + L * t), h = hz(px, y);
+          c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(px, y - PLATEAU.large + 4 - h); c.lineTo(px, y + PLATEAU.large - 4 - h); c.stroke();
+          c.strokeStyle = 'rgba(255,240,200,.16)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px - s * 2, y - PLATEAU.large + 4 - h); c.lineTo(px - s * 2, y + PLATEAU.large - 4 - h); c.stroke(); }
+        for (const b of [-1, 1]) for (let t = .02; t <= 1; t += .11) { const px = x + s * (rim + L * t), py = y + b * (PLATEAU.large - 3), h = hz(px, y), rr = 3 + rnd() * 2.2;
+          c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(px + 1.5, py - h + 1.5, rr * 1.2, rr * .7, 0, 0, 7); c.fill();
+          c.fillStyle = brule ? '#4f4944' : '#8f897d'; c.beginPath(); c.ellipse(px, py - h, rr * 1.15, rr * .75, 0, 0, 7); c.fill(); c.fillStyle = brule ? '#6e6760' : '#bdb6a6'; c.beginPath(); c.ellipse(px - rr * .3, py - h - rr * .25, rr * .55, rr * .32, 0, 0, 7); c.fill(); }
+      }
+      for (let k = 0; k < r * .9; k++) { // touffes d'herbe et cailloux sur le dessus
+        const a = rnd() * 6.283, dd = Math.sqrt(rnd()) * .92, px = x + Math.cos(a) * r * dd, py = y + Math.sin(a) * ry * dd, l = 3 + rnd() * 4;
+        if (k % 7 === 0) { c.fillStyle = brule ? 'rgba(150,140,128,.6)' : 'rgba(205,198,180,.7)'; c.beginPath(); c.ellipse(px, py - H, 2.2, 1.4, 0, 0, 7); c.fill(); continue; }
+        c.strokeStyle = brule ? (k % 3 ? 'rgba(20,16,12,.3)' : 'rgba(120,190,70,.5)') : (Math.cos(a) < 0 ? 'rgba(235,245,170,.35)' : 'rgba(30,55,20,.3)'); c.lineWidth = 1.1;
+        c.beginPath(); c.moveTo(px, py - H); c.lineTo(px - 1.2, py - H - l); c.moveTo(px + 1, py - H); c.lineTo(px + 2.2, py - H - l * .8); c.stroke();
+      }
     } else { // colline en 3D : hauteur calculée point par point, éclairage du soleil (haut gauche) selon la pente, vue de biais (le point monte de sa hauteur à l'écran)
       let sd = Math.round(x * 7 + y * 13); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       const hz = (px, py) => hauteurColline(z, px, py), st = 2, Ls = [-.55, -.62, .56]; // Ls : direction vers le soleil
@@ -898,7 +905,18 @@ function hauteurColline(z, x, y) {
   const d = Math.hypot((x - z.x) / z.r, (y - z.y) / ry) / f; if (d >= 1) return 0;
   return z.r * .3 * (1 + Math.cos(Math.PI * d)) / 2;
 }
-function hauteurSol(x, y) { let h = 0; for (const z of RELIEFS) if (z.type === 'colline') h = Math.max(h, hauteurColline(z, x, y)); return h; }
+// Plateau : dessus plat à PLATEAU.haut pixels, falaise abrupte, deux rampes (gauche et droite) de PLATEAU.rampe de long et 2 × PLATEAU.large de large
+const PLATEAU = { haut: 40, rampe: 95, large: 40 };
+function hauteurPlateau(z, x, y) {
+  const ry = z.r * .8, dx = x - z.x, dy = y - z.y, d = Math.hypot(dx / z.r, dy / ry), H = PLATEAU.haut;
+  let h = d < 1 ? H : d < 1.035 ? H * (1 - (d - 1) / .035) : 0;
+  const ady = Math.abs(dy); if (ady < PLATEAU.large) {
+    const rim = z.r * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)), u = (Math.abs(dx) - rim) / PLATEAU.rampe;
+    if (u > -.1 && u < 1) h = Math.max(h, H * (1 - Math.max(0, u)) * Math.min(1, (PLATEAU.large - ady) / 4));
+  }
+  return h;
+}
+function hauteurSol(x, y) { let h = 0; for (const z of RELIEFS) h = Math.max(h, z.type === 'colline' ? hauteurColline(z, x, y) : hauteurPlateau(z, x, y)); return h; }
 let OBSTACLES = [], FORMES = [], RELIEFS = [], MURETS = []; // MURETS : petits cercles posés sur le bord des plateaux, sauf aux deux rampes
 // Relief sous le point (x, y) : renvoie ses multiplicateurs (CONFIG.reliefs) ou null
 function reliefEn(x, y) { for (const z of RELIEFS) if (Math.hypot(x - z.x, y - z.y) < z.r) return CONFIG.reliefs[z.type]; return null; }

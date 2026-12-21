@@ -1,5 +1,5 @@
 // =====================================================================
-// NOUVELLE CAMPAGNE — les 6 missions de histoire.md (écureuil Vif-Argent, vipère Écaille-Noire)
+// NOUVELLE CAMPAGNE — les 6 missions de histoire.md (écureuil Vif-Argent, vipère Mamie Venin)
 //   M1 Les Premières Ronces · M2 Le Siège du Lac · M3 La Mère-Ronce · M4 La Pierre-Levée · M5 Le Marais de l'Exil · M6 Le Cœur des Ronces
 // Chaque mission : un objet MISSION_N (textes, étapes) + une fonction preparerMissionN (carte, bâtiments, ennemis).
 // Les statistiques (PV, dégâts, tailles) des boss sont dans data.js → CONFIG.boss.
@@ -40,8 +40,8 @@ function departLac(boisCastors = 6) { // base du Lac et castors qui coupent
 const MISSION_1 = {
   numero: 1, carte: 'clairiere', preparer: () => preparerMission1(),
   titre: 'Les Premières Ronces',
-  briefing: "Vif-Argent, cette nuit, des ronces noires ont poussé au nord-est. Des animaux aux yeux rouges y ont bâti un avant-poste et ne répondent plus à personne. Pique-Cendre te confie quelques castors et une poignée de guerriers. Apprends à les mener, puis rase cet avant-poste.",
-  victoire: "L’avant-poste est tombé. Les ronces autour se fanent un peu, mais elles continuent de pousser plus loin. Pique-Cendre les regarde longtemps, sans rien dire, comme s’il les avait déjà vues…",
+  briefing: "Vif-Argent, cette nuit, des ronces noires ont poussé au nord-est. Des animaux aux yeux rouges y ont bâti un avant-poste et ne répondent plus à personne. Pique-Fesses te confie quelques castors et une poignée de guerriers. Apprends à les mener, puis rase cet avant-poste.",
+  victoire: "L’avant-poste est tombé. Les ronces autour se fanent un peu, mais elles continuent de pousser plus loin. Pique-Fesses les regarde longtemps, sans rien dire, comme s’il les avait déjà vues…",
   defaite: 'Ton bastion est tombé. Les ronces gardent la forêt… pour cette fois.',
   // Flèches du tutoriel (dessinées par ui.js, seulement dans cette mission) : cibles dans le monde + boutons du panneau à faire briller
   guide: () => {
@@ -74,7 +74,7 @@ const MISSION_1 = {
       fini: () => etat.mission.ronces0 - nbRonces() >= 2 },
     { texte: 'Entraîne 3 lynx au Camp', aide: 'Clique sur le Camp, puis touche L (une fois par lynx). Astuce : Ctrl + 1 range ta sélection dans le groupe 1, la touche 1 la rappelle.',
       progres: () => { const n = rpgActif() ? 3 : 4; return `${Math.min(n, nbDe('bleu', 'soldat'))} / ${n}`; }, fini: () => nbDe('bleu', 'soldat') >= (rpgActif() ? 3 : 4) },
-    { texte: "Rase l'avant-poste des Ronces", aide: 'Ctrl + A sélectionne toute ton armée. Clic droit sur la minimap (en haut à droite) pour l’y envoyer, puis clic droit sur les ennemis : les animaux d’abord, le camp ensuite.',
+    { texte: "Rase l'avant-poste des Ronces", aide: 'Ctrl + A sélectionne toute ton armée. Clic droit sur la minimap (en bas à droite) pour l’y envoyer, puis clic droit sur les ennemis : les animaux d’abord, le camp ensuite.',
       fini: () => !etat.batiments.some(b => b.camp === 'rouge') }
   ]
 };
@@ -92,7 +92,7 @@ function preparerMission1() {
 }
 
 // =====================================================================
-// MISSION 2 — Le Siège du Lac (Grondebois, libéré : l'ours est débloqué)
+// MISSION 2 — Le Siège du Lac (Miel-de-Guerre, libéré : l'ours est débloqué)
 // =====================================================================
 const VAGUES_2 = [
   { t: 90,  cote: 'nord', unites: { soldat: 3 } },
@@ -114,8 +114,8 @@ const nbTours = () => etat.batiments.filter(b => b.camp === 'bleu' && b.type ===
 const MISSION_2 = {
   numero: 2, carte: 'lac', preparer: () => preparerMission2(),
   titre: 'Le Siège du Lac',
-  briefing: "Grondebois, le plus fort des ours de la forêt, a été piqué par les ronces. Ses yeux sont rouges, et il marche sur le Lac avec une armée d’ensorcelés. Fortifie le bastion, résiste aux vagues, puis abats-le quand il viendra en personne. Ne le tue pas : fais-le tomber. Entre deux vagues, les ronces avancent : coupe-les avec tes castors. Attention : en pleine bataille, des castors du bosquet de l’est peuvent appeler à l’aide. Les sauver coûte des troupes au bastion : à toi de choisir.",
-  victoire: "Grondebois s’effondre… puis rouvre les yeux, redevenus bruns. « Une voix… elle sifflait dans ma tête. » Il jure de combattre avec toi. Les ours peuvent désormais rejoindre ton clan.",
+  briefing: "Miel-de-Guerre, le plus fort des ours de la forêt, a été piqué par les ronces. Ses yeux sont rouges, et il marche sur le Lac avec une armée d’ensorcelés. Fortifie le bastion, résiste aux vagues, puis abats-le quand il viendra en personne. Ne le tue pas : fais-le tomber. Entre deux vagues, les ronces avancent : coupe-les avec tes castors. Attention : en pleine bataille, des castors du bosquet de l’est peuvent appeler à l’aide. Les sauver coûte des troupes au bastion : à toi de choisir.",
+  victoire: "Miel-de-Guerre s’effondre… puis rouvre les yeux, redevenus bruns. « Une voix… elle sifflait dans ma tête. » Il jure de combattre avec toi. Les ours peuvent désormais rejoindre ton clan.",
   defaite: 'Le bastion du Lac a cédé sous le siège.',
   // 21/12/2026 : les castors de l'est appellent à l'aide en pleine bataille : protéger le bastion ou aller les sauver ?
   cible: () => { const m = etat.mission; return m.evt === 1 ? [{ x: CASTORS_2.x, y: CASTORS_2.y, nom: 'Castors en danger' }] : null; },
@@ -136,11 +136,11 @@ const MISSION_2 = {
       fini: () => nbTours() >= 2 || etat.mission.temps >= tVague(VAGUES_2[0].t) },
     { texte: 'Bâtis une Forge', aide: 'Sélectionne un castor, puis « Bâtir » → Forge (touche F). Ses améliorations rendront ta troupe bien plus solide. Les ours seront bientôt disponibles à l’Antre.',
       fini: () => etat.batiments.some(b => b.camp === 'bleu' && b.type === 'forge' && !b.enChantier) || etat.mission.vague >= 3 },
-    { texte: "Tiens jusqu'à l'arrivée de Grondebois",
+    { texte: "Tiens jusqu'à l'arrivée de Miel-de-Guerre",
       progres: () => `vague ${etat.mission.vague} / ${VAGUES_2.length}`,
-      aide: () => { const v = prochaineVague2(); return v ? `Prochaine vague dans ${Math.max(0, Math.ceil(tVague(v.t) - etat.mission.temps))} s, par ${v.cote === 'nord' ? 'le nord' : "l'est"}${v.chef ? ' : Grondebois en personne !' : ''}. Répare tes bâtiments et coupe les ronces entre deux vagues.` : ''; },
+      aide: () => { const v = prochaineVague2(); return v ? `Prochaine vague dans ${Math.max(0, Math.ceil(tVague(v.t) - etat.mission.temps))} s, par ${v.cote === 'nord' ? 'le nord' : "l'est"}${v.chef ? ' : Miel-de-Guerre en personne !' : ''}. Répare tes bâtiments et coupe les ronces entre deux vagues.` : ''; },
       fini: () => etat.mission.chef != null },
-    { texte: 'Fais tomber Grondebois (il sera libéré)',
+    { texte: 'Fais tomber Miel-de-Guerre (il sera libéré)',
       progres: () => pvBoss(etat.mission.chef),
       aide: 'Concentre toute ton armée sur lui (clic droit dessus). Les porcs-épics le touchent de loin. À 0 PV, il ne meurt pas : le sortilège se brise.',
       fini: () => !bossVivant(etat.mission.chef) }
@@ -179,7 +179,7 @@ function lancerVague2(v) {
     etat.unites.push(u);
   });
   son('cor');
-  signaler(v.chef ? 'Grondebois, l’ours ensorcelé, entre dans la bataille !' : `Une vague des Ronces arrive par ${v.cote === 'nord' ? 'le nord' : "l'est"} !`);
+  signaler(v.chef ? 'Miel-de-Guerre, l’ours ensorcelé, entre dans la bataille !' : `Une vague des Ronces arrive par ${v.cote === 'nord' ? 'le nord' : "l'est"} !`);
 }
 
 // =====================================================================
@@ -215,7 +215,7 @@ const MISSION_3 = {
   numero: 3, carte: 'ronces', preparer: () => preparerMission3(),
   titre: 'La Mère-Ronce',
   briefing: "Les ronces viennent toutes de la clairière au nord-est, derrière une muraille de rochers. Là pousse la Mère-Ronce, qui ensorcelle tout ce qui l’approche. Le Lac n’a plus ni castors ni bois à y risquer : seulement une poignée de combattants. Faufile-toi entre les sentinelles, passe la brèche du sud, détruis ses trois racines puis brûle-la. Chaque sentinelle qui te voit appelle des renforts : reste à l’écart, ou frappe vite.",
-  get victoire() { return "La Mère-Ronce brûle et les ronces reculent. Dans les cendres, tu trouves une mue de serpent, noire comme la nuit. Pique-Cendre pâlit : « Écaille-Noire… elle est revenue. »" + (etat.mission && etat.mission.alarmes === 0 ? " Et personne ne t’a vu entrer : les anciens parleront longtemps de cette nuit sans bruit." : ""); },
+  get victoire() { return "La Mère-Ronce brûle et les ronces reculent. Dans les cendres, tu trouves une mue de serpent, noire comme la nuit. Pique-Fesses pâlit : « Mamie Venin… elle est revenue. »" + (etat.mission && etat.mission.alarmes === 0 ? " Et personne ne t’a vu entrer : les anciens parleront longtemps de cette nuit sans bruit." : ""); },
   defaite: 'Ta troupe est tombée dans les ronces. Le Lac n’a plus personne à envoyer… pour cette fois.',
   sansBastion: true, // 21/12/2026 : en M3 la défaite = troupe tombée, pas le bastion (logic.js)
   perdu: () => !etat.unites.some(u => u.camp === 'bleu' && u.type !== 'ouvrier'),
@@ -307,7 +307,7 @@ function preparerMission3() {
 }
 
 // =====================================================================
-// MISSION 4 — La Pierre-Levée (escorte de Pique-Cendre ; Mâchefer, libéré : le glouton est débloqué)
+// MISSION 4 — La Pierre-Levée (escorte de Pique-Fesses ; le Glouton Boulimique, libéré : le glouton est débloqué)
 // =====================================================================
 const POINTS_4 = { gue: { x: 1450, y: 1150, nom: 'le Gué des Saules' }, pierre: { x: 2300, y: 820, nom: 'la Pierre-Levée' } };
 const EMBUSCADES_4 = [
@@ -315,22 +315,22 @@ const EMBUSCADES_4 = [
   { x: 1450, y: 1150, rayon: 260, depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
   { x: 1900, y: 1000, rayon: 300, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } }
 ];
-// Pique-Cendre raconte l'exil en marchant (une ligne à chaque étape du chemin)
+// Pique-Fesses raconte l'exil en marchant (une ligne à chaque étape du chemin)
 const RECIT_4 = [
   { x: 520,  y: 1500, rayon: 260, texte: 'Il y a vingt hivers, notre ancien chef est mort. Toute la forêt a pleuré.' },
-  { x: 1050, y: 1350, rayon: 380, texte: 'Ce soir-là, la vipère Écaille-Noire était près de lui. On a dit qu’elle l’avait empoisonné.' },
+  { x: 1050, y: 1350, rayon: 380, texte: 'Ce soir-là, la vipère Mamie Venin était près de lui. On a dit qu’elle l’avait empoisonné.' },
   { x: 1450, y: 1150, rayon: 300, texte: 'C’est moi qui l’ai accusée devant les clans. C’est moi qui l’ai chassée vers le marais.' },
   { x: 1900, y: 1000, rayon: 320, texte: 'Elle a juré de se venger. Je n’ai jamais voulu croire que les ronces venaient d’elle…' },
   { x: 2300, y: 820,  rayon: 420, texte: 'La Pierre-Levée. Ici se tenaient les conseils des clans. Prépare-toi : quelqu’un la garde.' }
 ];
 const herosVivant = () => trouver(etat.mission.heros);
 const distHeros = p => { const h = herosVivant(); return h ? Math.hypot(h.x - p.x, h.y - p.y) : Infinity; };
-// 21/12/2026 : un CONVOI de blessés du Lac suit Pique-Cendre (lentement). S'ils arrivent vivants à la Pierre-Levée, ils deviennent soigneurs.
+// 21/12/2026 : un CONVOI de blessés du Lac suit Pique-Fesses (lentement). S'ils arrivent vivants à la Pierre-Levée, ils deviennent soigneurs.
 const convoi4 = () => (etat.mission.convoi || []).map(id => etat.unites.find(u => u.id === id && u.pv > 0)).filter(Boolean);
 function majConvoi4(m, dt) {
   const h = herosVivant(), vivants = convoi4();
   if (!h) return;
-  vivants.forEach((u, i) => { // ils suivent Pique-Cendre, sans attaquer
+  vivants.forEach((u, i) => { // ils suivent Pique-Fesses, sans attaquer
     u.suivi = (u.suivi || 0) - dt; const d = Math.hypot(u.x - h.x, u.y - h.y);
     if (u.suivi <= 0 && d > 130) { u.suivi = 1; allerA(u, h.x - 50 + (i % 2) * 40, h.y + 40 + Math.floor(i / 2) * 30); }
   });
@@ -342,9 +342,9 @@ function majConvoi4(m, dt) {
 const MISSION_4 = {
   numero: 4, carte: 'coeur', preparer: () => preparerMission4(),
   titre: 'La Pierre-Levée',
-  briefing: "Pique-Cendre connaît le chemin du repaire d’Écaille-Noire, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. Quatre blessés du Lac fuient avec vous et suivent Pique-Cendre, mais lentement : ne les laisse pas en arrière, ils soigneront ta troupe s’ils arrivent vivants. S’il tombe, tout est perdu.",
-  get victoire() { const n = etat.mission && etat.mission.soigneurs ? convoi4().length : 0; return (n ? `Les ${n} blessé(s) du convoi sont sauvés : le Lac les accueille. ` : '') + "Mâchefer, le glouton qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…"; },
-  defaite: 'Pique-Cendre est tombé. La campagne s’arrête ici… pour cette fois.',
+  briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. Quatre blessés du Lac fuient avec vous et suivent Pique-Fesses, mais lentement : ne les laisse pas en arrière, ils soigneront ta troupe s’ils arrivent vivants. S’il tombe, tout est perdu.",
+  get victoire() { const n = etat.mission && etat.mission.soigneurs ? convoi4().length : 0; return (n ? `Les ${n} blessé(s) du convoi sont sauvés : le Lac les accueille. ` : '') + "Le Glouton Boulimique, qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…"; },
+  defaite: 'Pique-Fesses est tombé. La campagne s’arrête ici… pour cette fois.',
   perdu: () => !herosVivant(),
   cible: () => { const e = etat.mission.etape; return e === 0 ? POINTS_4.gue : e === 1 ? POINTS_4.pierre : null; },
   maj: dt => {
@@ -353,20 +353,20 @@ const MISSION_4 = {
     EMBUSCADES_4.forEach((E, i) => {
       if (m.embuscades.includes(i) || distHeros(E) > E.rayon) return;
       m.embuscades.push(i); lancerGroupe(E.unites, E.depuisX, E.depuisY);
-      son('cor'); signaler('Embuscade ! Protège Pique-Cendre !');
+      son('cor'); signaler('Embuscade ! Protège Pique-Fesses !');
     });
-    RECIT_4.forEach((R, i) => { if (!m.recit.includes(i) && distHeros(R) < R.rayon) { m.recit.push(i); dire('Pique-Cendre', R.texte); } });
+    RECIT_4.forEach((R, i) => { if (!m.recit.includes(i) && distHeros(R) < R.rayon) { m.recit.push(i); dire('Pique-Fesses', R.texte); } });
   },
   etapes: [
-    { texte: 'Mène Pique-Cendre et le convoi jusqu’au Gué des Saules', progres: () => `à ${Math.round(distHeros(POINTS_4.gue) / 10)} pas · convoi ${convoi4().length} / 4`,
-      aide: 'Sélectionne Pique-Cendre (le vieux hérisson, son nom est au-dessus de sa tête) et ta troupe, puis clic droit vers le cercle doré. Garde-le entouré.',
+    { texte: 'Mène Pique-Fesses et le convoi jusqu’au Gué des Saules', progres: () => `à ${Math.round(distHeros(POINTS_4.gue) / 10)} pas · convoi ${convoi4().length} / 4`,
+      aide: 'Sélectionne Pique-Fesses (le vieux hérisson, son nom est au-dessus de sa tête) et ta troupe, puis clic droit vers le cercle doré. Garde-le entouré.',
       fini: () => distHeros(POINTS_4.gue) < 140 },
-    { texte: 'Mène Pique-Cendre et le convoi jusqu’à la Pierre-Levée', progres: () => `à ${Math.round(distHeros(POINTS_4.pierre) / 10)} pas · convoi ${convoi4().length} / 4`,
+    { texte: 'Mène Pique-Fesses et le convoi jusqu’à la Pierre-Levée', progres: () => `à ${Math.round(distHeros(POINTS_4.pierre) / 10)} pas · convoi ${convoi4().length} / 4`,
       aide: 'Le cercle doré marque la Pierre-Levée. Préserve ta troupe : envoie des renforts depuis le camp si besoin.',
       fini: () => distHeros(POINTS_4.pierre) < 200 },
-    { texte: 'Fais tomber Mâchefer, le glouton (il sera libéré)', progres: () => pvBoss(etat.mission.boss),
-      aide: 'Il fonce sur toi avec sa garde. Les ours encaissent ; à 0 PV, il ne meurt pas : le sortilège se brise. Protège toujours Pique-Cendre.',
-      debut: () => { for (const u of etat.unites) if (u.camp === 'rouge') u.vague = true; signaler('Mâchefer et sa garde passent à l’attaque !'); son('cor'); },
+    { texte: 'Fais tomber le Glouton Boulimique (il sera libéré)', progres: () => pvBoss(etat.mission.boss),
+      aide: 'Il fonce sur toi avec sa garde. Les ours encaissent ; à 0 PV, il ne meurt pas : le sortilège se brise. Protège toujours Pique-Fesses.',
+      debut: () => { for (const u of etat.unites) if (u.camp === 'rouge') u.vague = true; signaler('Le Glouton Boulimique et sa garde passent à l’attaque !'); son('cor'); },
       fini: () => !bossVivant(etat.mission.boss) }
   ]
 };
@@ -384,9 +384,9 @@ function preparerMission4() {
 }
 
 // =====================================================================
-// MISSION 5 — Le Marais de l'Exil (tanière et baies ; Gueule-de-Vase, gardien fidèle)
+// MISSION 5 — Le Marais de l'Exil (tanière et baies ; Prince Pustule, gardien fidèle)
 // =====================================================================
-const TANIERE_5 = { x: 2100, y: 790, nom: 'la tanière d’Écaille-Noire' };
+const TANIERE_5 = { x: 2100, y: 790, nom: 'la tanière de Mamie Venin' };
 // Zones d'eau qui ralentissent : rares au départ, de plus en plus près du boss (jamais partout)
 const ZONES_5 = [
   { x: 1150, y: 1330, r: 85 }, { x: 1550, y: 1130, r: 95 },
@@ -395,16 +395,16 @@ const ZONES_5 = [
   { x: 2700, y: 310, r: 125 }, { x: 2900, y: 520, r: 140 }
 ];
 const VAGUES_5 = { premiere: 90, intervalle: 110, groupes: [{ soldat: 4, tireur: 2, ratel: 1 }, /* 1re troupe renforcée, avec un glouton ; le 20/12/2026 (était 3 lynx, 1 porc-épic) */ { soldat: 3, tireur: 2 }, { soldat: 4, tireur: 2, tank: 1, ratel: 1 }, { soldat: 4, tireur: 3, tank: 1, ratel: 1 }] }; // ratel = glouton ensorcelé
-// 21/12/2026 : MISSION 5 = COURSE CONTRE LA MONTRE. Les baies noires, preuve de l'innocence d'Écaille-Noire, pourrissent à l'aube.
-const LIMITE_5 = 780; // secondes pour trouver la tanière puis abattre Gueule-de-Vase
+// 21/12/2026 : MISSION 5 = COURSE CONTRE LA MONTRE. Les baies noires, preuve de l'innocence de Mamie Venin, pourrissent à l'aube.
+const LIMITE_5 = 780; // secondes pour trouver la tanière puis abattre Prince Pustule
 const reste5 = () => Math.max(0, Math.ceil(LIMITE_5 + (etat.mission.bonus || 0) - etat.mission.temps));
 const chrono5 = () => { const s = reste5(); return `⏳ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const MISSION_5 = {
   numero: 5, carte: 'marais', preparer: () => preparerMission5(),
   lentes: ZONES_5,
   titre: 'Le Marais de l’Exil',
-  briefing: "Le repaire d’Écaille-Noire est au-delà du marais où elle a vécu seule pendant son exil. Plus on avance, plus l’eau est profonde et ralentit tes animaux. Son gardien, Gueule-de-Vase, un crapaud géant au venin mortel, ne te laissera pas passer. Un hibou peut t’aider à repérer l’ancienne tanière. Mais les baies noires qui prouvent la vérité pourrissent à l’aube : tu as treize minutes. Trouver la tanière te donnera une minute de plus.",
-  victoire: "Gueule-de-Vase, à bout de forces, croasse : « Elle n’a jamais tué personne. Votre chef a mangé des baies noires. J’étais là. » Pique-Cendre baisse la tête. Pendant vingt hivers, il s’est trompé.",
+  briefing: "Le repaire de Mamie Venin est au-delà du marais où elle a vécu seule pendant son exil. Plus on avance, plus l’eau est profonde et ralentit tes animaux. Son gardien, Prince Pustule, un crapaud géant au venin mortel, ne te laissera pas passer. Un hibou peut t’aider à repérer l’ancienne tanière. Mais les baies noires qui prouvent la vérité pourrissent à l’aube : tu as treize minutes. Trouver la tanière te donnera une minute de plus.",
+  victoire: "Prince Pustule, à bout de forces, croasse : « Elle n’a jamais tué personne. Votre chef a mangé des baies noires. J’étais là. » Pique-Fesses baisse la tête. Pendant vingt hivers, il s’est trompé.",
   defaite: 'Les Ronces ont envahi le Lac. La campagne s’arrête ici… pour cette fois.',
   perdu: () => reste5() <= 0,
   cible: () => etat.mission.etape === 0 ? TANIERE_5 : null,
@@ -424,13 +424,13 @@ const MISSION_5 = {
     }
   },
   etapes: [
-    { texte: 'Trouve l’ancienne tanière d’Écaille-Noire',
+    { texte: 'Trouve l’ancienne tanière de Mamie Venin',
       progres: () => { const p = plusProcheUnite(TANIERE_5.x, TANIERE_5.y, 'bleu'); return chrono5() + (p ? ` · à ${Math.round(Math.hypot(p.x - TANIERE_5.x, p.y - TANIERE_5.y) / 10)} pas` : ''); },
       aide: 'Entraîne un hibou au Camp (touche U) : il vole au-dessus de l’eau et voit très loin. Le cercle doré marque la tanière. Les flaques sombres ralentissent tes animaux : contourne-les.',
       fini: () => !!plusProcheUnite(TANIERE_5.x, TANIERE_5.y, 'bleu', 130) },
-    { texte: 'Fais tomber Gueule-de-Vase, le gardien du marais', progres: () => `${chrono5()} · ${pvBoss(etat.mission.boss)}`,
+    { texte: 'Fais tomber Prince Pustule, le gardien du marais', progres: () => `${chrono5()} · ${pvBoss(etat.mission.boss)}`,
       aide: 'Il crache du venin qui laisse des flaques toxiques : ne reste pas dedans. Il est au nord-est, de plus en plus loin dans l’eau. Les lynx le contournent, les porcs-épics le tirent de loin.',
-      debut: () => { etat.mission.bonus = 60; signaler('Tanière trouvée : +1 minute !', true); dire('Pique-Cendre', 'Des baies noires séchées… Notre chef est mort d’avoir mangé de ces baies. Elle n’avait peut-être rien fait.'); },
+      debut: () => { etat.mission.bonus = 60; signaler('Tanière trouvée : +1 minute !', true); dire('Pique-Fesses', 'Des baies noires séchées… Notre chef est mort d’avoir mangé de ces baies. Elle n’avait peut-être rien fait.'); },
       fini: () => !bossVivant(etat.mission.boss) }
   ]
 };
@@ -441,13 +441,13 @@ function preparerMission5() {
   construireGrille();
   departLac(6);
   for (const [t, x, y] of [['soldat', 640, 1440], ['soldat', 680, 1440], ['tireur', 640, 1400], ['tireur', 690, 1400], ['tank', 800, 1400]]) etat.unites.push(creerUnite('bleu', t, x, y));
-  lancerGroupe({ soldat: 3, tireur: 2, ratel: 1 }, 2740, 480, false); // garde de Gueule-de-Vase (avec un glouton ensorcelé)
+  lancerGroupe({ soldat: 3, tireur: 2, ratel: 1 }, 2740, 480, false); // garde de Prince Pustule (avec un glouton ensorcelé)
   const b = creerBoss('rouge', 'gueuleDeVase', 2800, 400); etat.unites.push(b); etat.mission.boss = b.id;
-  etat.unites.push(creerBoss('bleu', 'piqueCendre', 480, 1530)); // Pique-Cendre vous a mené jusqu'au marais : il combat avec toi
+  etat.unites.push(creerBoss('bleu', 'piqueCendre', 480, 1530)); // Pique-Fesses vous a mené jusqu'au marais : il combat avec toi
 }
 
 // =====================================================================
-// MISSION 6 — Le Cœur des Ronces (3 cœurs, puis Écaille-Noire ; Grondebois et Mâchefer combattent avec toi)
+// MISSION 6 — Le Cœur des Ronces (3 cœurs, puis Mamie Venin ; Miel-de-Guerre et le Glouton Boulimique combattent avec toi)
 // =====================================================================
 const COEURS_6 = [{ x: 1380, y: 340 }, { x: 2020, y: 340 }, { x: 1700, y: 600 }]; // un peu plus loin du bord après le recadrage (21/12/2026)
 const REPAIRE_6 = { x: 1700, y: 340 };
@@ -456,12 +456,12 @@ const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length
 const MISSION_6 = {
   numero: 6, carte: 'citadelle', preparer: () => preparerMission6(),
   titre: 'Le Cœur des Ronces',
-  briefing: "Au cœur des ronces se cache Écaille-Noire. Trois cœurs de ronces la protègent et la soignent. Grondebois et Mâchefer marchent avec toi. Tu sais maintenant qu’elle a été chassée à tort, mais tant que sa colère vit, la malédiction dévorera la forêt. Brise les cœurs de ronces, puis affronte-la.",
-  victoire: "Écaille-Noire s’effondre au milieu des ronces. Vif-Argent s’approche, seul. Derrière lui, Pique-Cendre s’avance et baisse la tête : « Je t’ai accusée à tort. Pardonne-moi. » La vipère le regarde longtemps. Puis elle siffle doucement, et partout dans la forêt, les ronces noires se fanent. Les animaux ensorcelés se réveillent, perdus mais libres. Cette nuit-là, pour la première fois depuis vingt hivers, Écaille-Noire dort près du Lac. Fin de la campagne, bravo, chef !",
+  briefing: "Au cœur des ronces se cache Mamie Venin. Trois cœurs de ronces la protègent et la soignent. Miel-de-Guerre et le Glouton Boulimique marchent avec toi, et Pique-Fesses aussi : il veut lui demander pardon. Tu sais maintenant qu’elle a été chassée à tort, mais tant que sa colère vit, la malédiction dévorera la forêt. Brise les cœurs de ronces, puis affronte-la.",
+  victoire: "Mamie Venin s’effondre au milieu des ronces. Vif-Argent s’approche, seul. Derrière lui, Pique-Fesses s’avance et baisse la tête : « Je t’ai accusée à tort. Pardonne-moi. » La vipère le regarde longtemps. Puis elle siffle doucement, et partout dans la forêt, les ronces noires se fanent. Les animaux ensorcelés se réveillent, perdus mais libres. Cette nuit-là, pour la première fois depuis vingt hivers, Mamie Venin dort près du Lac. Fin de la campagne, bravo, chef !",
   defaite: 'Les ronces ont gagné. La campagne s’arrête ici… pour cette fois.',
   // 21/12/2026 : le dernier choix de la campagne
-  choixFin: () => proposerChoix('Écaille-Noire est à ta merci', 'Elle est à terre. Pique-Cendre attend ta décision. Ce choix change la fin de l’histoire.', [
-    { id: 'pardon', icone: '🕊️', nom: 'Lui pardonner', texte: 'Pique-Cendre reconnaît son erreur. Les ronces se fanent et Écaille-Noire revient près du Lac.', couleur: '#7ee0a1', rarete: 'pardon' },
+  choixFin: () => proposerChoix('Mamie Venin est à ta merci', 'Elle est à terre. Pique-Fesses attend ta décision. Ce choix change la fin de l’histoire.', [
+    { id: 'pardon', icone: '🕊️', nom: 'Lui pardonner', texte: 'Pique-Fesses reconnaît son erreur. Les ronces se fanent et Mamie Venin revient près du Lac.', couleur: '#7ee0a1', rarete: 'pardon' },
     { id: 'fermete', icone: '🛡️', nom: 'L’exiler pour toujours', texte: 'Elle est bannie au-delà des marais. La forêt guérit, mais le Lac reste sur ses gardes.', couleur: '#ff8a3d', rarete: 'fermeté' }
   ], id => { etat.mission.fin6 = id; etat.mission.choixFait = 'ok'; }),
   cible: () => { const m = etat.mission; if (m.etape === 0) return m.coeurs.map(trouver).filter(Boolean); const b = trouver(m.boss); return b ? [b] : null; },
@@ -478,7 +478,7 @@ const MISSION_6 = {
         effets.push({ type: 'pouf', x: e.x, y: e.y, r: 40, couleur: '#2a2230', t: .8, max: .8 });
         e.x = p.x + (Math.random() - .5) * 60; e.y = p.y + 70 + Math.random() * 40; e.chemin = []; e.poursuite = null;
         effets.push({ type: 'pouf', x: e.x, y: e.y, r: 40, couleur: '#2a2230', t: .8, max: .8 });
-        signaler('Écaille-Noire disparaît dans les ronces… et ressort ailleurs !');
+        signaler('Mamie Venin disparaît dans les ronces… et ressort ailleurs !');
       }
     }
     if (m.temps >= m.prochaine && e) { // sorties des ensorcelés
@@ -488,11 +488,11 @@ const MISSION_6 = {
   },
   etapes: [
     { texte: 'Brise les 3 cœurs de ronces', progres: () => `${3 - coeursVivants()} / 3`,
-      aide: () => `Chaque cœur soigne Écaille-Noire. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Grondebois, Mâchefer et Pique-Cendre se battent avec toi : sélectionne-les comme tes autres animaux.`,
+      aide: () => `Chaque cœur soigne Mamie Venin. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Miel-de-Guerre, le Glouton Boulimique et Pique-Fesses se battent avec toi : sélectionne-les comme tes autres animaux.`,
       fini: () => coeursVivants() === 0 },
-    { texte: 'Affronte Écaille-Noire (elle sera libérée)', progres: () => pvBoss(etat.mission.boss),
+    { texte: 'Affronte Mamie Venin (elle sera libérée)', progres: () => pvBoss(etat.mission.boss),
       aide: 'Sa morsure empoisonne et elle disparaît parfois dans les ronces. Encercle-la quand elle revient, concentre les coups sur elle. À 0 PV, elle ne meurt pas : elle lève la malédiction.',
-      debut: () => { const e = trouver(etat.mission.boss); if (e) e.vague = true; dire('Écaille-Noire', 'Vous m’avez tout pris. Venez donc !'); },
+      debut: () => { const e = trouver(etat.mission.boss); if (e) e.vague = true; dire('Mamie Venin', 'Vous m’avez tout pris. Venez donc !'); },
       fini: () => !bossVivant(etat.mission.boss) }
   ]
 };
@@ -505,7 +505,7 @@ function preparerMission6() {
   departLac(6);
   for (const [t, x, y] of [['soldat', 640, 1420], ['soldat', 680, 1420], ['tireur', 640, 1380], ['tireur', 690, 1380], ['tireur', 740, 1380]]) etat.unites.push(creerUnite('bleu', t, x, y));
   for (const [cle, x, y] of [['grondebois', 820, 1420], ['machefer', 880, 1380]]) { const a = creerBoss('bleu', cle, x, y); a.libere = true; etat.unites.push(a); } // les boss libérés se battent avec toi
-  etat.unites.push(creerBoss('bleu', 'piqueCendre', 760, 1460)); // Pique-Cendre vient aussi : il veut demander pardon à Écaille-Noire
+  etat.unites.push(creerBoss('bleu', 'piqueCendre', 760, 1460)); // Pique-Fesses vient aussi : il veut demander pardon à Mamie Venin
   for (const p of COEURS_6) { const c = creerBoss('rouge', 'coeurRonce', p.x, p.y); etat.unites.push(c); etat.mission.coeurs.push(c.id); }
   lancerGroupe({ soldat: 4, tireur: 3, tank: 2, ratel: 1 }, 1700, 400, false);
   const b = creerBoss('rouge', 'ecailleNoire', REPAIRE_6.x, REPAIRE_6.y); etat.unites.push(b); etat.mission.boss = b.id;

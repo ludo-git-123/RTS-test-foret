@@ -37,10 +37,10 @@ function libererBoss(u) {
 }
 // --- Phases de boss : à moins de 50 % de PV, un boss ennemi change de comportement (une seule fois) ---
 const PHASES_BOSS = {
-  grondebois:   { cri: 'Grondebois rugit : ses yeux deviennent rouge sang !', dit: ['Grondebois', 'GRAAAH !'], kVit: 1.3, kDeg: 1.3, renfort: { soldat: 3, tireur: 2 } },
-  machefer:     { cri: 'Mâchefer entre en furie !', dit: ['Mâchefer', 'Je n’ai peur de rien !'], kVit: 1.35, kDeg: 1.25, renfort: { soldat: 2, ratel: 1 } },
-  gueuleDeVase: { cri: 'Gueule-de-Vase gonfle et crache du venin partout !', dit: ['Gueule-de-Vase', 'Croââ ! Elle n’a rien fait… elle n’a rien fait !'], kDeg: 1.2, renfort: { soldat: 2, tireur: 2 }, flaques: 6 },
-  ecailleNoire: { cri: 'Écaille-Noire hurle : les ronces répondent à son appel !', dit: ['Écaille-Noire', 'Assez ! Ronces, à moi !'], kVit: 1.25, kDeg: 1.25, renfort: { soldat: 3, tireur: 3, tank: 1 }, flaques: 5, teleporteFréquent: true }
+  grondebois:   { cri: 'Miel-de-Guerre rugit : ses yeux deviennent rouge sang !', dit: ['Miel-de-Guerre', 'GRAAAH !'], kVit: 1.3, kDeg: 1.3, renfort: { soldat: 3, tireur: 2 } },
+  machefer:     { cri: 'Le Glouton Boulimique entre en furie !', dit: ['Le Glouton Boulimique', 'Je n’ai peur de rien !'], kVit: 1.35, kDeg: 1.25, renfort: { soldat: 2, ratel: 1 } },
+  gueuleDeVase: { cri: 'Prince Pustule gonfle et crache du venin partout !', dit: ['Prince Pustule', 'Croââ ! Elle n’a rien fait… elle n’a rien fait !'], kDeg: 1.2, renfort: { soldat: 2, tireur: 2 }, flaques: 6 },
+  ecailleNoire: { cri: 'Mamie Venin hurle : les ronces répondent à son appel !', dit: ['Mamie Venin', 'Assez ! Ronces, à moi !'], kVit: 1.25, kDeg: 1.25, renfort: { soldat: 3, tireur: 3, tank: 1 }, flaques: 5, teleporteFréquent: true }
 };
 function phaseBoss(u) {
   const P = PHASES_BOSS[u.chef]; if (!P) return;
