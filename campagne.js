@@ -185,8 +185,8 @@ function lancerVague2(v) {
 // =====================================================================
 // MISSION 3 — La Mère-Ronce (3 racines, puis le roncier vivant)
 // =====================================================================
-const RACINES_3 = [{ x: 2620, y: 260 }, { x: 3000, y: 640 }, { x: 2620, y: 620 }];
-const MERE_3 = { x: 2880, y: 330 };
+const RACINES_3 = [{ x: 2620, y: 300 }, { x: 2860, y: 640 }, { x: 2620, y: 620 }]; // rapprochées du centre après le recadrage (21/12/2026)
+const MERE_3 = { x: 2780, y: 370 };
 const MUR_3 = { x: 2190, ys: [430, 482, 534, 586, 638] }; // mur de ronces dans la trouée ouest (la trouée sud reste libre)
 // Troupes de renfort (missions 3, 5, 6) : la troupe n°n de la liste G ; une fois la liste épuisée, chaque troupe a
 // CONFIG.campagne.croissanceTroupes animal(aux) de plus que la précédente (lynx, porc-épic, glouton dès la mission 5, ours…)
@@ -206,7 +206,7 @@ const racinesVivantes = () => etat.mission.racines.filter(id => trouver(id)).len
 const POSTES_3 = [
   { x: 1900, y: 1380, x2: 1900, y2: 1100, groupe: { soldat: 2 } },
   { x: 2350, y: 1330, x2: 2600, y2: 1250, groupe: { soldat: 1, tireur: 2 } },
-  { x: 2840, y: 1270, x2: 3060, y2: 1180, groupe: { soldat: 2, tireur: 1 } }
+  { x: 2840, y: 1270, x2: 2900, y2: 1180, groupe: { soldat: 2, tireur: 1 } }
 ];
 const SOUPCON_3 = 3; // secondes vu avant l'alerte (deux fois plus vite si une sentinelle est blessée)
 const BRECHE_3 = { x: 2840, y: 1060 }; // la brèche sud de la muraille : l'entrée de la clairière
@@ -449,8 +449,8 @@ function preparerMission5() {
 // =====================================================================
 // MISSION 6 — Le Cœur des Ronces (3 cœurs, puis Écaille-Noire ; Grondebois et Mâchefer combattent avec toi)
 // =====================================================================
-const COEURS_6 = [{ x: 1380, y: 300 }, { x: 2020, y: 300 }, { x: 1700, y: 580 }];
-const REPAIRE_6 = { x: 1700, y: 300 };
+const COEURS_6 = [{ x: 1380, y: 340 }, { x: 2020, y: 340 }, { x: 1700, y: 600 }]; // un peu plus loin du bord après le recadrage (21/12/2026)
+const REPAIRE_6 = { x: 1700, y: 340 };
 const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, soin: 14 /* PV par seconde et par cœur */, tp: 24 /* s entre deux disparitions */ };
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 const MISSION_6 = {
