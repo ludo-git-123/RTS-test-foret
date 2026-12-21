@@ -132,7 +132,7 @@ function lancer(mode) {
   if (mode.creatif) { enPause = false; basculerPause(false); return; } // pas de briefing : on survole
   if (mode.type === 'campagne') { // briefing avant la mission
     const M = mission();
-    document.getElementById('brief-chap').textContent = `Chapitre ${M.numero}`;
+    document.getElementById('brief-chap').textContent = `Chapitre ${M.numero}` + (M.genre ? ` · ${M.genre}` : '');
     document.getElementById('brief-titre').textContent = M.titre;
     document.getElementById('brief-texte').textContent = M.briefing;
     let fiche = `Carte : ${CARTES[M.carte].nom}.`;
@@ -160,7 +160,7 @@ function majListeMissions() { // boutons de la campagne, avec les missions déj�
   const prochaine = Math.max(0, ...faites) + 1; // missions dans l'ordre : on ne peut jouer que les missions déjà gagnées et la suivante
   const html = attr => MISSIONS.map(M => { const ferme = M.numero > prochaine; return `<button type="button" class="${faites.includes(M.numero) ? 'secondaire' : 'principal'}" ${attr}="${M.numero}" ${ferme ? 'disabled' : ''}>${ferme ? '🔒 ' : ''}Mission ${M.numero} · ${M.titre}${faites.includes(M.numero) ? ' ✓' : ''}</button>`; }).join('');
   document.getElementById('missions').innerHTML = MISSIONS.map(M => { const ferme = M.numero > prochaine, fait = faites.includes(M.numero); // cartes de chapitre : médaillon, titre, état
-    return `<button type="button" class="chapitre${ferme ? ' ferme' : fait ? ' fait' : ' nouveau'}" data-mission="${M.numero}" ${ferme ? 'disabled' : ''}><canvas width="112" height="112" data-med="${MEDAILLON_MISSION[M.numero]}" aria-hidden="true"></canvas><span><small>Chapitre ${M.numero}</small><b>${M.titre}</b></span><em>${ferme ? 'Verrouillé' : fait ? 'Terminé ✓' : 'À jouer'}</em></button>`; }).join('');
+    return `<button type="button" class="chapitre${ferme ? ' ferme' : fait ? ' fait' : ' nouveau'}" data-mission="${M.numero}" ${ferme ? 'disabled' : ''}><canvas width="112" height="112" data-med="${MEDAILLON_MISSION[M.numero]}" aria-hidden="true"></canvas><span><small>Chapitre ${M.numero}${M.genre ? ' · ' + M.genre : ''}</small><b>${M.titre}</b></span><em>${ferme ? 'Verrouillé' : fait ? 'Terminé ✓' : 'À jouer'}</em></button>`; }).join('');
   const dessine = () => document.querySelectorAll('#missions canvas[data-med]').forEach(cv => medaillon(cv.getContext('2d'), cv.dataset.med, cv.width, 0));
   if (typeof medaillon === 'function' && typeof dessinerCreature === 'function') dessine(); else setTimeout(() => { if (typeof medaillon === 'function') dessine(); }, 300); // au tout premier affichage, les dessins ne sont pas encore chargés
   document.getElementById('creatif-missions').innerHTML = MISSIONS.map(M => `<button type="button" class="principal" data-creatif-mission="${M.numero}">Mission ${M.numero} · ${M.titre}</button>`).join(''); // survol : toutes les missions, sans verrou

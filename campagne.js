@@ -39,7 +39,7 @@ function departLac(boisCastors = 6) { // base du Lac et castors qui coupent
 // =====================================================================
 const MISSION_1 = {
   numero: 1, carte: 'clairiere', preparer: () => preparerMission1(),
-  titre: 'Les Premières Ronces',
+  titre: 'Les Premières Ronces', genre: 'Apprentissage', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Vif-Argent, cette nuit, des ronces noires ont poussé au nord-est. Des animaux aux yeux rouges y ont bâti un avant-poste et ne répondent plus à personne. Pique-Fesses te confie quelques castors et une poignée de guerriers. Apprends à les mener, puis rase cet avant-poste.",
   victoire: "L’avant-poste est tombé. Les ronces autour se fanent un peu, mais elles continuent de pousser plus loin. Pique-Fesses les regarde longtemps, sans rien dire, comme s’il les avait déjà vues…",
   defaite: 'Ton bastion est tombé. Les ronces gardent la forêt… pour cette fois.',
@@ -113,7 +113,7 @@ const prochaineVague2 = () => VAGUES_2[etat.mission.vague];
 const nbTours = () => etat.batiments.filter(b => b.camp === 'bleu' && b.type === 'tour' && !b.enChantier).length;
 const MISSION_2 = {
   numero: 2, carte: 'lac', preparer: () => preparerMission2(),
-  titre: 'Le Siège du Lac',
+  titre: 'Le Siège du Lac', genre: 'Siège', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Miel-de-Guerre, le plus fort des ours de la forêt, a été piqué par les ronces. Ses yeux sont rouges, et il marche sur le Lac avec une armée d’ensorcelés. Fortifie le bastion, résiste aux vagues, puis abats-le quand il viendra en personne. Ne le tue pas : fais-le tomber. Entre deux vagues, les ronces avancent : coupe-les avec tes castors. Attention : en pleine bataille, des castors du bosquet de l’est peuvent appeler à l’aide. Les sauver coûte des troupes au bastion : à toi de choisir.",
   victoire: "Miel-de-Guerre s’effondre… puis rouvre les yeux, redevenus bruns. « Une voix… elle sifflait dans ma tête. » Il jure de combattre avec toi. Les ours peuvent désormais rejoindre ton clan.",
   defaite: 'Le bastion du Lac a cédé sous le siège.',
@@ -213,7 +213,7 @@ const BRECHE_3 = { x: 2840, y: 1060 }; // la brèche sud de la muraille : l'entr
 const VUE_3 = 200;                      // distance à laquelle une sentinelle repère la troupe
 const MISSION_3 = {
   numero: 3, carte: 'ronces', preparer: () => preparerMission3(),
-  titre: 'La Mère-Ronce',
+  titre: 'La Mère-Ronce', genre: 'Infiltration', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Les ronces viennent toutes de la clairière au nord-est, derrière une muraille de rochers. Là pousse la Mère-Ronce, qui ensorcelle tout ce qui l’approche. Le Lac n’a plus ni castors ni bois à y risquer : seulement une poignée de combattants. Faufile-toi entre les sentinelles, passe la brèche du sud, détruis ses trois racines puis brûle-la. Chaque sentinelle qui te voit appelle des renforts : reste à l’écart, ou frappe vite.",
   get victoire() { return "La Mère-Ronce brûle et les ronces reculent. Dans les cendres, tu trouves une mue de serpent, noire comme la nuit. Pique-Fesses pâlit : « Mamie Venin… elle est revenue. »" + (etat.mission && etat.mission.alarmes === 0 ? " Et personne ne t’a vu entrer : les anciens parleront longtemps de cette nuit sans bruit." : ""); },
   defaite: 'Ta troupe est tombée dans les ronces. Le Lac n’a plus personne à envoyer… pour cette fois.',
@@ -341,7 +341,7 @@ function majConvoi4(m, dt) {
 }
 const MISSION_4 = {
   numero: 4, carte: 'coeur', preparer: () => preparerMission4(),
-  titre: 'La Pierre-Levée',
+  titre: 'L’Escorte de Pique-Fesses', genre: 'Escorte', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. Quatre blessés du Lac fuient avec vous et suivent Pique-Fesses, mais lentement : ne les laisse pas en arrière, ils soigneront ta troupe s’ils arrivent vivants. S’il tombe, tout est perdu.",
   get victoire() { const n = etat.mission && etat.mission.soigneurs ? convoi4().length : 0; return (n ? `Les ${n} blessé(s) du convoi sont sauvés : le Lac les accueille. ` : '') + "Le Glouton Boulimique, qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…"; },
   defaite: 'Pique-Fesses est tombé. La campagne s’arrête ici… pour cette fois.',
@@ -402,7 +402,7 @@ const chrono5 = () => { const s = reste5(); return `⏳ ${Math.floor(s / 60)}:${
 const MISSION_5 = {
   numero: 5, carte: 'marais', preparer: () => preparerMission5(),
   lentes: ZONES_5,
-  titre: 'Le Marais de l’Exil',
+  titre: 'Le Marais de l’Exil', genre: 'Course contre la montre', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Le repaire de Mamie Venin est au-delà du marais où elle a vécu seule pendant son exil. Plus on avance, plus l’eau est profonde et ralentit tes animaux. Son gardien, Prince Pustule, un crapaud géant au venin mortel, ne te laissera pas passer. Un hibou peut t’aider à repérer l’ancienne tanière. Mais les baies noires qui prouvent la vérité pourrissent à l’aube : tu as treize minutes. Trouver la tanière te donnera une minute de plus.",
   victoire: "Prince Pustule, à bout de forces, croasse : « Elle n’a jamais tué personne. Votre chef a mangé des baies noires. J’étais là. » Pique-Fesses baisse la tête. Pendant vingt hivers, il s’est trompé.",
   defaite: 'Les Ronces ont envahi le Lac. La campagne s’arrête ici… pour cette fois.',
@@ -455,7 +455,7 @@ const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireu
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 const MISSION_6 = {
   numero: 6, carte: 'citadelle', preparer: () => preparerMission6(),
-  titre: 'Le Cœur des Ronces',
+  titre: 'Le Cœur des Ronces', genre: 'Assaut final', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Au cœur des ronces se cache Mamie Venin. Trois cœurs de ronces la protègent et la soignent. Miel-de-Guerre et le Glouton Boulimique marchent avec toi, et Pique-Fesses aussi : il veut lui demander pardon. Tu sais maintenant qu’elle a été chassée à tort, mais tant que sa colère vit, la malédiction dévorera la forêt. Brise les cœurs de ronces, puis affronte-la.",
   victoire: "Mamie Venin s’effondre au milieu des ronces. Vif-Argent s’approche, seul. Derrière lui, Pique-Fesses s’avance et baisse la tête : « Je t’ai accusée à tort. Pardonne-moi. » La vipère le regarde longtemps. Puis elle siffle doucement, et partout dans la forêt, les ronces noires se fanent. Les animaux ensorcelés se réveillent, perdus mais libres. Cette nuit-là, pour la première fois depuis vingt hivers, Mamie Venin dort près du Lac. Fin de la campagne, bravo, chef !",
   defaite: 'Les ronces ont gagné. La campagne s’arrête ici… pour cette fois.',

@@ -74,7 +74,7 @@ function montrerParole() {
   let el = document.getElementById('parole');
   if (!el) { el = document.createElement('div'); el.id = 'parole'; el.innerHTML = '<canvas width="128" height="128"></canvas><div><b></b><p></p></div>'; document.body.appendChild(el); el.addEventListener('click', () => { paroleT = 0; }); }
   const [cle, qui, texte] = paroles[0]; el.querySelector('b').textContent = qui; el.querySelector('p').textContent = `« ${texte} »`;
-  medaillon(el.querySelector('canvas').getContext('2d'), cle, 128, 0); el.classList.add('on'); paroleT = 3.5 + texte.length * .045;
+  medaillon(el.querySelector('canvas').getContext('2d'), cle, 128, 0); el.classList.add('on'); voix(cle); paroleT = 3.5 + texte.length * .045;
   const tic = () => { if ((paroleT -= .1) <= 0) { el.classList.remove('on'); paroles.shift(); if (paroles.length) setTimeout(montrerParole, 350); return; } setTimeout(tic, 100); }; setTimeout(tic, 100);
 }
 let dialogue = null, dlgBlocage = 0; // dlgBlocage : juste après le dialogue, Entrée/Espace ne déclenchent pas « Rejouer » par erreur
@@ -103,7 +103,7 @@ function montrerLigne() {
   const [qui, brut] = dialogue.lignes[dialogue.i], P = PERSOS[qui] || PERSOS.recit;
   dialogue.texte = brut.replace(/\{heros\}/g, nomHeros()); dialogue.montre = 0; dialogue.qui = qui;
   const nom = typeof P.nom === 'function' ? P.nom() : P.nom;
-  document.getElementById('dlg-nom').textContent = nom;
+  document.getElementById('dlg-nom').textContent = nom; if (P.tete) voix(qui);
   document.getElementById('dlg-portrait').style.display = P.tete ? 'block' : 'none';
   document.querySelector('#dialogue .dlg-boite').classList.toggle('recit', !nom);
   document.getElementById('dlg-suivant').textContent = dialogue.i === dialogue.lignes.length - 1 ? 'Continuer ▸' : 'Suivant ▸';

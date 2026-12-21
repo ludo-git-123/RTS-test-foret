@@ -122,6 +122,16 @@ function son(nom, x, y) {
     }
   }
 }
+// Voix des personnages (dialogues et paroles) : un petit bruit doux propre à chaque animal, joué même pendant la pause
+function voix(cle) {
+  if (!audio || !PREFS.sons) return; const S = audio.sfx, h = (a = .1) => 1 - a + Math.random() * a * 2;
+  if (cle === 'heros') { for (let i = 0; i < 3; i++) ton('sine', 1500 * h(), 2300 * h(), .06, .07, S, i * .09); }                         // écureuil : trois petits cris aigus
+  else if (cle === 'pique') { for (let i = 0; i < 3; i++) souffle('bandpass', 2600 * h(), 1800, .07, .09, S, i * .11, 6); ton('sine', 320, 260, .12, .05, S, .34); } // hérisson : reniflements, puis petit grognement
+  else if (cle === 'grondebois') { ton('sawtooth', 105 * h(), 78, .55, .07, S); souffle('lowpass', 420, 160, .5, .14, S, .02); }          // ours : grognement grave et doux
+  else if (cle === 'machefer') { for (let i = 0; i < 2; i++) { ton('square', 190 * h(), 120, .09, .035, S, i * .16); souffle('bandpass', 700 * h(), 400, .08, .12, S, i * .16 + .02, 3); } } // glouton : « miam miam » qui mâchonne
+  else if (cle === 'gueule') { for (let i = 0; i < 4; i++) ton('square', 118 * h(.05), 96, .07, .04, S, i * .075); souffle('lowpass', 300, 150, .3, .08, S); } // crapaud : coassement roulé
+  else if (cle === 'ecaille') { souffle('highpass', 5200, 3800, .65, .09, S, 0, 1.2); souffle('bandpass', 7000, 0, .25, .03, S, .4, 8); } // vipère : long sifflement
+}
 function sonAttaque(sorte, x, y) { if (estVisible(x, y)) son(sorte, x, y); }
 
 // --- Musique d'ambiance : nappe douce avec écho, mélodie de harpe en petites phrases, flûte de temps en temps, tambour doux pendant les combats ---
