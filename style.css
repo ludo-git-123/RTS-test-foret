@@ -267,3 +267,10 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 @keyframes guideBouton{50%{box-shadow:0 0 22px 6px #ffd24a;transform:scale(1.07)}}
 
 body.creatif #hud,body.creatif #raccourcis{display:none}
+
+/* Barre de vie du boss (campagne) */
+#barre-boss{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 520px));min-width:240px;display:none;text-align:center;pointer-events:none;z-index:4}
+#barre-boss.on{display:block}
+#barre-boss b{display:block;font:700 15px "Cinzel",serif;color:var(--or);letter-spacing:.06em;text-shadow:0 1px 3px #000}
+#barre-boss .jauge{height:10px;margin-top:4px;background:#1a0f0c;border:1px solid var(--or);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#barre-boss i{display:block;height:100%;width:100%;background:linear-gradient(#d4553f,#8f2a1e);transition:width .2s}

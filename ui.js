@@ -316,7 +316,16 @@ function boutonsForge(bat) {
   : `<div class="astuce">Passe la souris sur une amélioration pour voir son effet. Elle sert à tout le clan, pour toujours.</div>`}`;
 }
 
+// Barre de vie du boss en haut de l'écran, quand un boss ennemi est visible (campagne)
+function majBarreBoss() {
+  let el = document.getElementById('barre-boss');
+  const b = etat.mode.type === 'campagne' && !etat.creatif ? etat.unites.find(u => u.chef && u.camp === 'rouge' && !u.fixe && u.pv > 0 && estVisible(u.x, u.y)) || etat.unites.find(u => u.chef && u.camp === 'rouge' && u.pv > 0 && estVisible(u.x, u.y)) : null;
+  if (!b) { if (el) el.classList.remove('on'); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'barre-boss'; el.innerHTML = '<b></b><div class="jauge"><i></i></div>'; document.body.appendChild(el); }
+  el.classList.add('on'); el.querySelector('b').textContent = bossDe(b).nom; el.querySelector('i').style.width = Math.max(0, Math.min(100, b.pv / pvMax(b) * 100)) + '%';
+}
 function majInterface(dt) {
+  majBarreBoss();
   majCurseur(dt);
   $('cristaux').textContent = etat.cristaux.bleu;
   if (etat.mode.multi) { const k = 'j' + COOP.moi; $('pop').textContent = populationDe('bleu', k); $('popmax').textContent = popMaxDe('bleu', k); }
