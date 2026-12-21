@@ -160,7 +160,7 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 .livre .objectifs li{counter-increment:obj;display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:16px}
 .livre .objectifs li::before{content:counter(obj);flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--or);border-radius:50%;font:700 12px "Cinzel",serif;color:var(--or)}
 /* Paroles pendant les missions (dialogues.js : parler) */
-#parole{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));padding:8px 18px 8px 8px;background:linear-gradient(170deg,#241d15,#16120d);border:1px solid var(--or);border-radius:40px 8px 8px 40px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30}
+#parole{position:fixed;left:50%;bottom:196px;transform:translate(-50%,12px);display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));padding:8px 18px 8px 8px;background:linear-gradient(170deg,#241d15,#16120d);border:1px solid var(--or);border-radius:40px 8px 8px 40px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30}
 #parole.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
 #parole canvas{width:64px;height:64px;flex:none}
 #parole b{display:block;font:700 14px "Cinzel",serif;color:var(--or);letter-spacing:.03em}
@@ -269,8 +269,21 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 body.creatif #hud,body.creatif #raccourcis{display:none}
 
 /* Barre de vie du boss (campagne) */
-#barre-boss{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 520px));min-width:240px;display:none;text-align:center;pointer-events:none;z-index:4}
+#barre-boss{position:fixed;top:14px;left:max(50%,640px);transform:translateX(-50%);width:300px;display:none;text-align:center;pointer-events:none;z-index:4}
 #barre-boss.on{display:block}
 #barre-boss b{display:block;font:700 15px "Cinzel",serif;color:var(--or);letter-spacing:.06em;text-shadow:0 1px 3px #000}
 #barre-boss .jauge{height:10px;margin-top:4px;background:#1a0f0c;border:1px solid var(--or);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #barre-boss i{display:block;height:100%;width:100%;background:linear-gradient(#d4553f,#8f2a1e);transition:width .2s}
+
+/* Liste des chapitres de la campagne */
+#missions .chapitre{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:8px 16px 8px 8px;text-align:left;background:linear-gradient(170deg,#241d15,#18140f);border:1px solid var(--bord);color:var(--ink);cursor:pointer}
+#missions .chapitre:hover:not(:disabled){border-color:var(--or);background:linear-gradient(170deg,#2d241a,#1d1812)}
+#missions .chapitre canvas{width:56px;height:56px;flex:none}
+#missions .chapitre span{flex:1;min-width:0}
+#missions .chapitre small{display:block;font:700 11px "Cinzel",serif;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+#missions .chapitre b{display:block;font:700 18px "Cinzel",serif;color:var(--or)}
+#missions .chapitre em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}
+#missions .chapitre.nouveau{border-color:var(--or)}
+#missions .chapitre.nouveau em{color:var(--or);font-weight:700}
+#missions .chapitre.ferme{opacity:.55;cursor:not-allowed}
+#missions .chapitre.ferme canvas{filter:grayscale(1) brightness(.6)}

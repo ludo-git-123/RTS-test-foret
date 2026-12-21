@@ -328,7 +328,7 @@ const CARTES = {
   },
   // Mission 1 : une chaîne d'étangs coupe la lande en diagonale ; trois gués mènent au nord-est
   marais: {
-    nom: 'Les Marais de la Lisière',
+    nom: 'Le Marais de l’Exil',
     obstacles: [
       { x: 820, y: 380, r: 115, etang: true }, { x: 1180, y: 640, r: 105, etang: true }, { x: 1520, y: 930, r: 135, etang: true },
       { x: 1880, y: 1180, r: 115, etang: true }, { x: 2280, y: 1400, r: 125, etang: true }, { x: 2700, y: 1640, r: 110, etang: true },
@@ -382,7 +382,7 @@ const CARTES = {
   },
   // Mission 4 : le chemin du héros, par le Gué des Saules (entre deux étangs) et la Pierre-Levée
   coeur: {
-    nom: 'Le Cœur des Ronces',
+    nom: 'Le Chemin de la Pierre-Levée',
     obstacles: [
       { x: 1350, y: 900, r: 150, etang: true }, { x: 1560, y: 1420, r: 150, etang: true },   // le gué
       { x: 2150, y: 600, r: 90 }, { x: 2450, y: 1050, r: 90 },                               // la Pierre-Levée

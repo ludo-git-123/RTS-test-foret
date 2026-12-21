@@ -9,8 +9,8 @@ const PERSOS = { // qui parle : nom affiché et dessin du portrait (vrais dessin
   heros:      { nom: () => nomHeros(), type: 'heros', tete: [13, -9, 5.8] },
   pique:      { nom: 'Pique-Fesses', skin: 'herisson', tete: [15, -2, 5.2] },
   grondebois: { nom: 'Miel-de-Guerre', skin: 'grondebois', type: 'tank', tete: [20, -12, 4.8] },
-  machefer:   { nom: 'Le Glouton Boulimique', skin: 'machefer', type: 'ratel', tete: [22, -4, 4.8] },
-  gueule:     { nom: 'Prince Pustule', skin: 'crapaud', tete: [9, -6, 4.6] },
+  machefer:   { nom: 'Le Glouton Boulimique', skin: 'machefer', type: 'ratel', tete: [28, -5, 4.6] },
+  gueule:     { nom: 'Prince Pustule', skin: 'crapaud', tete: [12, -12, 4.4] },
   ecaille:    { nom: 'Mamie Venin', skin: 'vipere', tete: [21, -14, 5.2] },
   recit:      { nom: '' }                                              // narration : pas de portrait
 };

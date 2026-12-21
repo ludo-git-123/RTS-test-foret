@@ -115,6 +115,7 @@ function retourMenu() { // Échap dans un menu : un cran en arrière (écran pr�
   if (r) r.click(); else if (partieEnCours() && !document.getElementById('menu-pause').hidden) fermerMenu();
 }
 function quitterPartie() {
+  paroles = []; { const p = document.getElementById('parole'); if (p) p.classList.remove('on'); const bb = document.getElementById('barre-boss'); if (bb) bb.classList.remove('on'); } // on coupe les paroles et la barre du boss
   bandeauCreatif(false); // retour au menu principal : la partie en cours est abandonnée
   if (COOP.actif || COOP.salle || COOP.salon) { const sl = COOP.salle; COOP.attente = false; COOP.salon = false; COOP.invites = []; COOP.persp = null; COOP.inv = null; COOP.campMoi = 'bleu'; COOP.moi = 1; COOP.actif = false; COOP.partenaire = false; COOP.role = null; COOP.salle = null; if (sl) sl.leave().catch(() => {}); }
   if (etat) { etat.lancee = false; etat.fin = null; }
@@ -140,7 +141,7 @@ function lancer(mode) {
       fiche += ` Tu pars avec ${nomHeros()} ton écureuil et tes castors : à toi de bâtir ton armée.` + (dep > pl ? ` Dans cette mission, ${nomHeros()} utilise ${pl} de ses ${dep} points d'amélioration (ses meilleures statistiques sont un peu réduites).` : '');
     }
     document.getElementById('brief-fiche').textContent = fiche;
-    { const cv = document.getElementById('brief-portrait'), qui = ({ 1: 'pique', 2: 'grondebois', 3: 'pique', 4: 'machefer', 5: 'gueule', 6: 'ecaille' })[M.numero]; // médaillon du personnage de la mission
+    { const cv = document.getElementById('brief-portrait'), qui = MEDAILLON_MISSION[M.numero]; // médaillon du personnage de la mission
       cv.style.display = qui ? '' : 'none'; if (qui) medaillon(cv.getContext('2d'), qui, cv.width, 0); }
     document.getElementById('brief-objectifs').innerHTML = M.etapes.map(e => `<li>${e.texte}</li>`).join('');
     document.getElementById('briefing').classList.add('on');
@@ -153,11 +154,15 @@ document.getElementById('btn-creatif-escarmouche').addEventListener('click', () 
 document.getElementById('creatif-missions').addEventListener('click', e => { const b = e.target.closest('[data-creatif-mission]'); if (b) lancer({ type: 'campagne', mission: +b.dataset.creatifMission, creatif: true }); });
 document.getElementById('missions').addEventListener('click', e => { const b = e.target.closest('[data-mission]'); if (b && !b.disabled && +b.dataset.mission <= Math.max(0, ...missionsTerminees()) + 1) lancer({ type: 'campagne', mission: +b.dataset.mission }); });
 document.getElementById('btn-suivante').addEventListener('click', () => lancer({ type: 'campagne', mission: etat.mission.numero + 1 }));
+const MEDAILLON_MISSION = { 1: 'pique', 2: 'grondebois', 3: 'pique', 4: 'machefer', 5: 'gueule', 6: 'ecaille' }; // personnage mis en avant pour chaque chapitre
 function majListeMissions() { // boutons de la campagne, avec les missions déjà gagnées
   const faites = missionsTerminees();
   const prochaine = Math.max(0, ...faites) + 1; // missions dans l'ordre : on ne peut jouer que les missions déjà gagnées et la suivante
   const html = attr => MISSIONS.map(M => { const ferme = M.numero > prochaine; return `<button type="button" class="${faites.includes(M.numero) ? 'secondaire' : 'principal'}" ${attr}="${M.numero}" ${ferme ? 'disabled' : ''}>${ferme ? '🔒 ' : ''}Mission ${M.numero} · ${M.titre}${faites.includes(M.numero) ? ' ✓' : ''}</button>`; }).join('');
-  document.getElementById('missions').innerHTML = html('data-mission');
+  document.getElementById('missions').innerHTML = MISSIONS.map(M => { const ferme = M.numero > prochaine, fait = faites.includes(M.numero); // cartes de chapitre : médaillon, titre, état
+    return `<button type="button" class="chapitre${ferme ? ' ferme' : fait ? ' fait' : ' nouveau'}" data-mission="${M.numero}" ${ferme ? 'disabled' : ''}><canvas width="112" height="112" data-med="${MEDAILLON_MISSION[M.numero]}" aria-hidden="true"></canvas><span><small>Chapitre ${M.numero}</small><b>${M.titre}</b></span><em>${ferme ? 'Verrouillé' : fait ? 'Terminé ✓' : 'À jouer'}</em></button>`; }).join('');
+  const dessine = () => document.querySelectorAll('#missions canvas[data-med]').forEach(cv => medaillon(cv.getContext('2d'), cv.dataset.med, cv.width, 0));
+  if (typeof medaillon === 'function' && typeof dessinerCreature === 'function') dessine(); else setTimeout(() => { if (typeof medaillon === 'function') dessine(); }, 300); // au tout premier affichage, les dessins ne sont pas encore chargés
   document.getElementById('creatif-missions').innerHTML = MISSIONS.map(M => `<button type="button" class="principal" data-creatif-mission="${M.numero}">Mission ${M.numero} · ${M.titre}</button>`).join(''); // survol : toutes les missions, sans verrou
   const cm = document.getElementById('coop-missions'); if (cm) cm.innerHTML = html('data-coop-mission');
 }
@@ -319,7 +324,7 @@ function boutonsForge(bat) {
 // Barre de vie du boss en haut de l'écran, quand un boss ennemi est visible (campagne)
 function majBarreBoss() {
   let el = document.getElementById('barre-boss');
-  const b = etat.mode.type === 'campagne' && !etat.creatif ? etat.unites.find(u => u.chef && u.camp === 'rouge' && !u.fixe && u.pv > 0 && estVisible(u.x, u.y)) || etat.unites.find(u => u.chef && u.camp === 'rouge' && u.pv > 0 && estVisible(u.x, u.y)) : null;
+  const b = etat.lancee && etat.mode.type === 'campagne' && !etat.creatif ? etat.unites.find(u => u.chef && u.camp === 'rouge' && !u.fixe && u.pv > 0 && estVisible(u.x, u.y)) || etat.unites.find(u => u.chef && u.camp === 'rouge' && u.pv > 0 && estVisible(u.x, u.y)) : null;
   if (!b) { if (el) el.classList.remove('on'); return; }
   if (!el) { el = document.createElement('div'); el.id = 'barre-boss'; el.innerHTML = '<b></b><div class="jauge"><i></i></div>'; document.body.appendChild(el); }
   el.classList.add('on'); el.querySelector('b').textContent = bossDe(b).nom; el.querySelector('i').style.width = Math.max(0, Math.min(100, b.pv / pvMax(b) * 100)) + '%';
