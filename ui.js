@@ -401,7 +401,7 @@ function majInterface(dt) {
     sel.forEach(u => compte[u.type] = (compte[u.type] || 0) + 1);
     const types = Object.keys(compte);
     const hs = sel.find(u => u.type === 'heros');
-    sig = (hs ? `h${hs.rage > 0 ? 'R' : ''}${Math.ceil(hs.rageRecharge || 0)}` : '') + 'u' + (sel.length === 1 ? `${sel[0].id}|${Math.ceil(sel[0].pv)}|${etatUnite(sel[0])}|${sel[0].victimes}` : `${Object.entries(compte).join(';')}|${sel.reduce((s, u) => s + Math.ceil(u.pv), 0)}`)
+    sig = (hs ? `h${hs.rage > 0 ? 'R' + Math.ceil(hs.rage) : ''}${Math.ceil(hs.rageRecharge || 0)}` : '') + 'u' + (sel.length === 1 ? `${sel[0].id}|${Math.ceil(sel[0].pv)}|${etatUnite(sel[0])}|${sel[0].victimes}` : `${Object.entries(compte).join(';')}|${sel.reduce((s, u) => s + Math.ceil(u.pv), 0)}`)
       + (compte.ouvrier ? `|${etat.cristaux.bleu}|${placement ? placement.type : ''}` : '');
     if (sig !== signature) {
       if (sel.length === 1) html = ficheUnite(sel[0], false);
@@ -420,7 +420,7 @@ function majInterface(dt) {
           : `Touche la carte pour placer : ${nom}`}</div>`;
       } else html += `<div class="astuce">Clic droit sur un ennemi : attaquer</div>`;
       if (hs) { const R = CONFIG.heros.rage, pret = !(hs.rageRecharge > 0);
-        html += `<div class="prod"><button type="button" data-rage="1" class="${pret ? '' : 'cher'}">${img('heros')}<span>${hs.rage > 0 ? 'En rage !' : 'Rage'}</span><small>${pret ? `${R.duree} s` : `prête dans ${Math.ceil(hs.rageRecharge)} s`}</small><kbd>${R.touche.toUpperCase()}</kbd></button></div>
+        html += `<div class="prod"><button type="button" data-rage="1" class="${pret ? '' : 'cher'}">${img('heros')}<span>${hs.rage > 0 ? 'En rage !' : 'Rage'}</span><small>${hs.rage > 0 ? `encore ${Math.ceil(hs.rage)} s` : pret ? `${String(dureeRage(hs)).replace('.', ',')} s` : `prête dans ${Math.ceil(hs.rageRecharge)} s`}</small><kbd>${R.touche.toUpperCase()}</kbd></button></div>
           <div class="astuce">Rage : ${hs.nom} frappe deux fois plus vite et encaisse deux fois mieux pendant ${R.duree} s</div>`; }
     }
   } else if (insVisible) {

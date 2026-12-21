@@ -72,13 +72,14 @@ function atterrirHeros(u) { // le ratel retombe : onde de choc, poussière, rugi
   }
   signaler(`${u.nom} est de retour !`, true);
 }
+const dureeRage = u => CONFIG.heros.rage.duree + (u.rageBonus || 0) * CONFIG.campagne.rpg.stats.rage.duree; // durée réelle, avec les points de Rage du héros
 function rageHeros(cible) { // touche R ou bouton : le ratel sélectionné entre en rage
   const u = cible || etat.unites.find(v => v.sel && v.type === 'heros'); if (!u) return false;
   if (estInvite()) { if (u.rageRecharge > 0) signaler(`Rage prête dans ${Math.ceil(u.rageRecharge)} s`); else coopOrdre({ c: 'rage', u: u.id }); return true; }
   const R = CONFIG.heros.rage;
   if (u.rageRecharge > 0) { signaler(`Rage prête dans ${Math.ceil(u.rageRecharge)} s`); return true; }
   const RB = CONFIG.campagne.rpg.stats.rage, nb = u.rageBonus || 0;
-  u.rage = R.duree + nb * RB.duree; u.rageRecharge = Math.max(5, (R.recharge - nb * RB.recharge) * augK('rageRecharge')); u.cri = .5; secouer(3);
+  u.rage = dureeRage(u); u.rageRecharge = Math.max(5, (R.recharge - nb * RB.recharge) * augK('rageRecharge')); u.cri = .5; secouer(3);
   son('cor'); signaler(`${u.nom} entre en rage !`, true);
   effets.push({ type: 'echo', x: u.x, y: u.y, r: 34, t: .6, max: .6 });
   signature = '';
