@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini RTS v1</title>
+<meta name="claude:search" content="Jeu de stratégie en temps réel (RTS) jouable dans le navigateur, dans un univers médiéval sombre peuplé d'animaux en guerre, à la manière d'un Warcraft. Des castors à la hache abattent du bois, on bâtit un bastion de rondins, des terriers, un camp, des tours de guet et un antre, et on lève des lynx, des porcs-épics et des ours cuirassés pour écraser le clan adverse piloté par une IA. Menu avec une mission de campagne et une escarmouche contre un bot facile, moyen ou dur, file d'ordres, groupes de contrôle, brouillard de guerre et minimap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="jeu"></canvas>
+
+<div id="hud" class="boite">
+  <b>Les Clans de la Forêt</b>
+  <div id="nom-clan" class="nom-clan">Clan du Lac</div>
+  <div class="c"><span class="nz"><img class="ico" id="ico-bois" alt="">Bois <span id="cristaux">250</span></span><span>Population <span id="pop">7</span>/<span id="popmax">20</span></span></div>
+  <div class="c pr" id="ia">Le clan des Ronces attaquera dans 150 s</div>
+  <div id="aide-objectif"></div>
+  <details>
+    <summary>Objectif et commandes</summary>
+    <ul>
+      <li>Tu mènes le clan du Lac (bleu). Objectif : raser tous les bâtiments du clan des Ronces (rouge, au nord-est)</li>
+      <li>Clic gauche ou rectangle : sélectionner (le rectangle garde l'armée s'il contient aussi des castors) · Maj pour ajouter</li>
+      <li>Double-clic ou Ctrl+clic sur un animal ou un bâtiment : tous ceux du même type à l'écran (Maj+clic pour ajouter un bâtiment) · Ctrl+A : toute l'armée · I : castors inactifs</li>
+      <li>Maj + clic droit : mettre des ordres en file d'attente (déplacements, attaques, coupe, chantiers) ; le trajet prévu s'affiche</li>
+      <li>Castors : clic droit sur un chantier interrompu pour le reprendre, ou sur un bâtiment abîmé pour le réparer</li>
+      <li>Clic droit : déplacer, attaquer, couper du bois dans un bosquet, ou point de ralliement d'un bâtiment</li>
+      <li>Bords de l'écran, flèches, ZQSD ou WASD : déplacer la vue · Molette : zoom</li>
+      <li>Minimap : clic pour y aller, clic droit pour y envoyer la sélection</li>
+      <li>Cliquer sur un animal ou un bâtiment (même ennemi) : voir ses statistiques</li>
+      <li>Pause : bouton ou touche P (tu peux toujours donner des ordres) · Vitesse ×1, ×1,5, ×2 ou ×3 · Espace : aller à la dernière alerte</li>
+      <li>Groupes : Ctrl (ou Alt) + chiffre pour créer un groupe, Maj + chiffre pour y ajouter, chiffre pour le rappeler, deux fois pour centrer la vue dessus</li>
+      <li>Castors sélectionnés : boutons « Bâtir » ou touches T, C, G, R, B, puis clic pour placer · Maj pour en placer plusieurs</li>
+      <li>Campagne : ton héros l'écureuil, touche R pour sa Rage · s'il tombe, il revient au bastion · le glouton s'entraîne à l'Antre (touche A)</li>
+      <li>Bâtiment sélectionné : touche indiquée sur chaque bouton pour entraîner (C, L, P, O) · H : retour au bastion · M : menu · Échap : annuler ou tout désélectionner</li>
+      <li>Tactile : toucher pour sélectionner, toucher le sol ou une cible pour donner l'ordre, glisser sur la minimap pour bouger la vue</li>
+    </ul>
+  </details>
+</div>
+
+<div id="panneau" class="boite"></div>
+<div id="raccourcis" class="boite">
+  <button type="button" id="btn-menu">Menu <kbd>M</kbd></button>
+  <button type="button" id="btn-pause" aria-pressed="false">Pause <kbd>P</kbd></button>
+  <button type="button" id="btn-vitesse">Vitesse <b id="val-vitesse">×1</b></button>
+  <button type="button" id="btn-son" aria-pressed="true">Son</button>
+  <button type="button" id="btn-armee">Armée <b id="nb-armee">3</b> <kbd>Ctrl+A</kbd></button>
+  <button type="button" id="btn-inactifs">Castors inactifs <b id="nb-inactifs">0</b> <kbd>I</kbd></button>
+  <span id="groupes" style="display:contents"></span>
+</div>
+<div id="flash"></div>
+<div id="infobulle" class="boite"></div>
+<button type="button" id="btn-creatif-retour" class="boite">← Retour</button>
+<button type="button" id="btn-creatif-brouillard" class="boite">Brouillard de guerre : non</button>
+<button type="button" id="btn-creatif-animal" class="boite">Animal : faucon</button>
+<div id="bandeau-creatif" class="boite">Mode créatif<small>Partie figée · clic droit : l'animal se déplace · molette pour zoomer · M pour quitter</small></div>
+<div id="bandeau-pause" class="boite">Pause<small>P ou le bouton Pause pour reprendre · tu peux donner des ordres</small></div>
+<div id="fin"><div class="boite"><img id="fin-ico" alt=""><h1 id="msg">Victoire</h1><p id="sousmsg"></p><div id="stats-fin"></div><div id="fin-heros" class="heros-rpg" hidden></div>
+  <div class="boutons"><button id="btn-suivante" type="button" hidden>Mission suivante</button><button id="rejouer" type="button" class="secondaire">Rejouer</button><button id="btn-fin-menu" type="button" class="secondaire">Menu</button></div></div></div>
+
+<div id="menu" class="voile on"><div class="boite carte-menu">
+  <h1>Les Clans de la Forêt</h1>
+  <p class="accroche">Stratégie en temps réel · le clan du Lac contre le clan des Ronces</p>
+  <div id="code-salon" hidden aria-live="polite"></div>
+  <nav id="menu-pause" class="menu-pause" aria-label="Menu de la partie" hidden>
+    <button type="button" id="btn-reprendre" class="principal">Reprendre la partie</button>
+    <button type="button" data-aller="parametres">Paramètres</button>
+    <button type="button" id="btn-quitter">Retour au menu principal</button>
+  </nav>
+  <nav id="menu-accueil" class="tuiles" aria-label="Menu principal">
+    <button type="button" data-aller="campagne"><b>Campagne</b><span>Les missions du clan du Lac</span></button>
+    <button type="button" data-aller="escarmouche"><b>Escarmouche</b><span>Bataille libre contre l'ordi</span></button>
+    <button type="button" data-aller="coop"><b>Multijoueur</b><span>En équipe ou en duel, avec tes amis et des bots</span></button>
+    <button type="button" data-aller="parametres"><b>Paramètres</b><span>Clan, apparence, son</span></button>
+    <button type="button" data-aller="creatif"><b>Mode créatif</b><span>Survole les cartes : ressources, animaux et bâtiments de départ, sans jouer</span></button>
+  </nav>
+  <section data-ecran="creatif" hidden>
+    <button type="button" class="retour" data-aller="accueil">← Retour</button>
+    <h2>Mode créatif</h2>
+    <p>La partie est figée : tu déplaces la caméra librement, la carte est entièrement visible, et tu peux cliquer sur les animaux et les bâtiments pour voir leurs statistiques.</p>
+    <div class="liste-missions">
+      <button type="button" class="principal" data-aller="creatif-escarmouche"><b>Escarmouche</b></button>
+      <button type="button" class="principal" data-aller="creatif-campagne"><b>Campagne</b></button>
+    </div>
+  </section>
+  <section data-ecran="creatif-escarmouche" hidden>
+    <button type="button" class="retour" data-aller="creatif">← Retour</button>
+    <h2>Survol · Escarmouche</h2>
+    <div class="choix choix-cartes" id="creatif-choix-carte" role="group" aria-label="Carte"></div>
+    <p id="creatif-desc-carte"></p>
+    <button type="button" class="principal" id="btn-creatif-escarmouche">Survoler cette carte</button>
+  </section>
+  <section data-ecran="creatif-campagne" hidden>
+    <button type="button" class="retour" data-aller="creatif">← Retour</button>
+    <h2>Survol · Campagne</h2>
+    <div id="creatif-missions" class="liste-missions"></div>
+  </section>
+  <section data-ecran="campagne" hidden>
+    <button type="button" class="retour" data-aller="accueil">← Retour</button>
+    <h2>Campagne</h2>
+    <p>Le clan du Lac face aux Ronces, mission après mission.</p>
+    <div id="heros-rpg" class="heros-rpg"></div>
+    <div id="missions" class="liste-missions"></div>
+  </section>
+  <section data-ecran="escarmouche" hidden>
+    <button type="button" class="retour" data-aller="accueil">← Retour</button>
+    <h2>Escarmouche</h2>
+    <p>Une bataille libre contre un clan des Ronces piloté par un bot.</p>
+    <div class="choix" role="group" aria-label="Difficulté du bot">
+      <button type="button" data-diff="facile" aria-pressed="false">Facile</button>
+      <button type="button" data-diff="moyen" aria-pressed="true">Moyen</button>
+      <button type="button" data-diff="dur" aria-pressed="false">Dur</button>
+    </div>
+    <p id="desc-diff"></p>
+    <h3 class="sous-titre">Carte</h3>
+    <div class="choix choix-cartes" id="choix-carte" role="group" aria-label="Carte"></div>
+    <p id="desc-carte"></p>
+    <button type="button" class="principal" id="btn-escarmouche">Lancer la bataille</button>
+  </section>
+  <section data-ecran="coop" hidden>
+    <button type="button" class="retour" data-aller="accueil">← Retour</button>
+    <h2>Multijoueur</h2>
+    <p>Joue en équipe (1 contre 1, 2 contre 2, 3 contre 3) ou chacun pour soi (1 contre 1 contre 1), avec jusqu'à 2 amis, et des bots pour compléter les équipes. Tu peux aussi jouer seul avec des bots alliés. Tes amis doivent être invités sur cette page (avec le droit de participer).</p>
+    <button type="button" class="principal" id="btn-coop-heberger">Créer un salon</button>
+    <label class="champ">Code du salon d'un ami <input id="coop-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button type="button" id="btn-coop-rejoindre">Rejoindre</button>
+    <p id="coop-etat" aria-live="polite"></p>
+  </section>
+  <section data-ecran="coop-menu" hidden>
+    <button type="button" class="retour" id="coop-quitter">← Quitter le salon</button>
+    <h2>Salon multijoueur</h2>
+    <button type="button" id="btn-multi-inviter">Inviter des amis (afficher le code)</button>
+    <div id="coop-code-affiche" aria-live="polite"></div>
+    <p id="multi-amis" aria-live="polite"></p>
+    <div class="liste-missions">
+      <button type="button" class="principal" data-aller="coop-escarmouche"><b>Escarmouche</b><span>Équipes, duels, bots</span></button>
+      <button type="button" class="principal" data-aller="coop-campagne"><b>Campagne à deux</b><span>Avec un ami connecté</span></button>
+      <button type="button" data-aller="parametres"><b>Paramètres</b></button>
+    </div>
+  </section>
+  <section data-ecran="coop-campagne" hidden>
+    <button type="button" class="retour" data-aller="coop-menu">← Retour</button>
+    <h2>Campagne à deux</h2>
+    <div id="coop-missions" class="liste-missions"></div>
+  </section>
+  <section data-ecran="coop-escarmouche" hidden>
+    <button type="button" class="retour" data-aller="coop-menu">← Retour</button>
+    <h2>Escarmouche multijoueur</h2>
+    <h3 class="sous-titre">Format</h3>
+    <div class="choix" id="multi-formats" role="group" aria-label="Format de la partie"></div>
+    <div id="multi-cases"></div>
+    <h3 class="sous-titre">Difficulté des bots</h3>
+    <div class="choix" role="group" aria-label="Difficulté du bot">
+      <button type="button" data-diff="facile" aria-pressed="false">Facile</button>
+      <button type="button" data-diff="moyen" aria-pressed="true">Moyen</button>
+      <button type="button" data-diff="dur" aria-pressed="false">Dur</button>
+    </div>
+    <p id="coop-desc-diff"></p>
+    <h3 class="sous-titre">Carte</h3>
+    <div class="choix choix-cartes" id="coop-choix-carte" role="group" aria-label="Carte"></div>
+    <p id="coop-desc-carte"></p>
+    <p id="multi-etat" aria-live="polite"></p>
+    <button type="button" class="principal" id="btn-coop-escarmouche">Lancer la bataille</button>
+  </section>
+  <section data-ecran="parametres" hidden>
+    <button type="button" class="retour" id="retour-parametres" data-aller="accueil">← Retour</button>
+    <h2>Paramètres</h2>
+    <label class="champ">Nom du clan <input id="nom-clan-input" maxlength="24" autocomplete="off"></label>
+    <div class="couleurs" id="couleurs-clan" role="group" aria-label="Couleur du clan"></div>
+    <div class="choix choix2" role="group" aria-label="Audio">
+      <button type="button" data-opt="musique" aria-pressed="true">Musique</button>
+      <button type="button" data-opt="sons" aria-pressed="true">Sons</button>
+    </div>
+    <label class="champ curseur">Volume de la musique <span id="vol-musique-val">50 %</span><input type="range" id="vol-musique" min="0" max="100" step="5" value="50"></label>
+    <label class="champ curseur">Volume des sons <span id="vol-sons-val">90 %</span><input type="range" id="vol-sons" min="0" max="100" step="5" value="90"></label>
+  </section>
+</div></div>
+
+<div id="guide"></div>
+<button type="button" id="pouvoir-aug" hidden></button>
+<div id="augments" class="voile"><div class="boite carte-menu">
+  <h2 id="augments-titre">Choisis une augmentation</h2>
+  <p class="accroche" id="augments-texte">Elle dure jusqu’à la fin de cette mission.</p>
+  <div id="augments-liste"></div>
+  <button type="button" id="augments-relance">🎲 Relancer les cartes (1 fois)</button>
+</div></div>
+<div id="briefing" class="voile"><div class="boite carte-menu">
+  <h1 id="brief-titre">Mission 1</h1>
+  <p class="accroche" id="brief-texte"></p>
+  <ol class="objectifs" id="brief-objectifs"></ol>
+  <button type="button" class="principal" id="btn-commencer" style="width:100%">Commencer</button>
+</div></div>
+
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="campagne.js"></script>
+<script src="missions.js"></script>
+<script src="map.js"></script>
+<script src="input.js"></script>
+<script src="units.js"></script>
+<script src="ai.js"></script>
+<script src="logic.js"></script>
+<script src="ui.js"></script>
+<script src="animaux_base.js"></script>
+<script src="animaux_v2.js"></script>
+<script src="sprites.js"></script>
+<script src="creatures.js"></script>
+<script src="boss_realiste.js"></script>
+<script src="dialogues.js"></script>
+<script src="batiments.js"></script>
+<script src="render.js"></script>
+<script src="ambiance.js"></script>
+<script src="coop.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

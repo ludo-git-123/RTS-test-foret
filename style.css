@@ -1,0 +1,244 @@
+:root{color-scheme:dark;--bg:#0e0f0b;--ink:#e6dcc6;--muted:#a3977f;--bleu:#6b95d6;--rouge:#c8483c;--or:#c9a45c;--panneau:rgba(17,15,12,.94);--bord:#4b3e2c;--bouton:#231e17;--bouton2:#2f281f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#jeu{display:block;position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:crosshair}
+.boite{background:var(--panneau);border:1px solid var(--bord);border-radius:3px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(201,164,92,.12),0 8px 24px rgba(0,0,0,.5)}
+#hud{position:fixed;top:12px;left:12px;padding:10px 14px;pointer-events:none;max-width:min(440px,calc(100vw - 24px))}
+#hud b{font:700 18px/1.2 "Cinzel",serif;color:var(--or);letter-spacing:.04em}
+#hud .c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:5px}
+.ico{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+.nz{color:var(--or);font-weight:700}.pr{color:var(--rouge)}
+#hud details{pointer-events:auto;margin-top:6px;color:var(--muted);font-size:14px}
+#hud summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
+#hud ul{margin:4px 0 0;padding-left:18px}
+#panneau{position:fixed;left:12px;bottom:12px;width:min(300px,calc(62vw - 36px));max-height:calc(100vh - 200px);overflow-y:auto;padding:8px 10px;font-size:13px}
+#panneau .titre{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 14px/1.2 "Cinzel",serif;color:var(--or)}
+#panneau .titre img{width:32px;height:32px;margin:-3px 5px -3px -3px;vertical-align:middle}
+#panneau .titre span{font:500 12px "Alegreya Sans",sans-serif;color:var(--muted);text-align:right}
+#panneau .titre.ennemi{color:var(--rouge)}
+#panneau .astuce{color:var(--muted);font-size:12px;margin-top:4px}
+#panneau .sous{margin-top:10px;font:700 13px "Cinzel",serif;color:var(--muted);letter-spacing:.05em}
+.vie{height:6px;background:#2a1210;margin-top:6px;overflow:hidden;border:1px solid #000}
+.vie i{display:block;height:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:3px;margin:5px 0 0}
+.stats div{background:#1b1712;border:1px solid #352b1f;padding:1px 6px}
+.stats dt{font-size:11px;color:var(--muted)}
+.stats dd{margin:0;font-weight:700;font-size:13px}
+.lignes{margin:4px 0 0;padding:0;list-style:none;font-size:13px}
+.lignes li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #2c241a}
+.lignes img{width:28px;height:28px;vertical-align:middle;margin-right:4px}
+#raccourcis{position:fixed;right:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:6px;max-width:calc(100vw - 24px)}
+#raccourcis button{min-height:40px;padding:0 12px;background:var(--bouton);border:1px solid var(--bord);cursor:pointer;display:flex;align-items:center;gap:6px}
+#raccourcis button:hover{border-color:var(--or)}
+#raccourcis b{color:var(--or)}
+#raccourcis [data-groupe]{min-width:44px;justify-content:center}
+#raccourcis kbd,.action kbd{font:600 12px "Alegreya Sans",sans-serif;color:var(--muted)}
+.lignes button{all:unset;box-sizing:border-box;width:100%;min-height:38px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.lignes button:hover{color:var(--or)}
+.lignes button:focus-visible{outline:2px solid var(--or)}
+.action{margin:8px 8px 0 0;min-height:44px;padding:0 14px;background:var(--bouton);border:1px solid var(--or);color:var(--or);cursor:pointer}
+.annuler{margin-top:8px;min-height:44px;padding:0 14px;background:#3a1512;border:1px solid var(--rouge);cursor:pointer}
+.prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:5px;margin-top:6px}
+.prod button{position:relative;min-height:52px;padding:4px 8px 4px 4px;text-align:left;background:var(--bouton);border:1px solid var(--bord);cursor:pointer;display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:4px}
+.prod button>img{width:40px;height:40px;grid-row:span 2}
+.prod button>span{line-height:1.15;font-weight:700}
+.prod button:hover{background:var(--bouton2);border-color:var(--or)}
+.prod button.cher{opacity:.45}
+.prod kbd{position:absolute;top:3px;right:6px;font:600 12px/1 "Alegreya Sans",sans-serif;color:var(--muted)}
+.prod small{font-size:14px;color:var(--or);white-space:nowrap}
+.prod small .ico{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.file{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.file button{position:relative;width:48px;height:48px;padding:0;background:#1b1712;border:1px solid var(--bord);cursor:pointer;overflow:hidden}
+.file button>img{width:40px;height:40px;display:block;margin:auto}
+.file button i{position:absolute;left:0;bottom:0;height:4px;background:var(--or);width:0}
+.file .vide{color:var(--muted);font-size:14px}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#flash{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 16px;background:#2a1210;border:1px solid var(--rouge);display:none;pointer-events:none;max-width:calc(100vw - 24px)}
+#flash.on{display:block}
+#flash.info{background:#211c14;border-color:var(--or)}
+#fin{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,5,3,.75)}
+#fin.on{display:grid}
+#fin>div{text-align:center;padding:30px 44px;max-width:calc(100vw - 32px)}
+#fin img{width:96px;height:96px}
+#fin h1{margin:0 0 6px;font:700 50px/1.05 "Cinzel",serif;letter-spacing:.04em}
+#fin p{margin:0 0 20px;color:var(--muted)}
+#fin button,.principal{font:700 16px "Cinzel",serif;min-height:46px;padding:0 26px;border:1px solid var(--or);background:#2a2219;color:var(--or);cursor:pointer}
+#fin button:hover,.principal:hover{background:#3a2f22}
+#fin .boutons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#fin .secondaire,.secondaire{font:700 16px "Cinzel",serif;min-height:46px;padding:0 22px;border:1px solid var(--bord);background:var(--bouton);color:var(--ink);cursor:pointer}
+#stats-fin{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:0 0 20px;color:var(--ink);font-size:15px}
+#stats-fin b{color:var(--or)}
+.heros-rpg{border:1px solid var(--bord);background:rgba(0,0,0,.18);padding:12px 14px;margin:0 0 14px;text-align:left}
+.heros-rpg h3{margin:0 0 6px;font:700 16px "Cinzel",serif;color:var(--or)}
+.heros-rpg .points{float:right;font-weight:700;color:var(--or)}
+.heros-rpg label{display:flex;gap:8px;align-items:center;margin:0 0 10px;color:var(--muted)}
+.heros-rpg input{flex:1;min-height:34px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);padding:0 8px;font:inherit}
+.heros-rpg .stat{display:grid;grid-template-columns:78px minmax(0,1fr) 84px 30px 30px;gap:6px 8px;align-items:center;margin:5px 0}
+.heros-rpg .stat .val{font-size:13px;color:var(--ink)}
+.heros-rpg .stat .val em{font-style:normal;color:#9fd07a;font-weight:700}
+.heros-rpg .stat b{color:var(--ink)}
+.heros-rpg .stat small{color:var(--muted);font-size:12px}
+.heros-rpg .pips{letter-spacing:1px;color:var(--or);font-size:13px;white-space:nowrap;text-align:center}
+.heros-rpg .stat button{min-height:30px;padding:0;background:var(--bouton);border:1px solid var(--or);color:var(--or);font-weight:700;cursor:pointer}
+.heros-rpg .stat button:disabled{border-color:var(--bord);color:var(--muted);cursor:default;opacity:.5}
+.heros-rpg .bas{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.heros-rpg .bas button{background:none;border:1px solid var(--bord);color:var(--muted);min-height:28px;padding:0 10px;cursor:pointer}
+.voile{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,5,3,.62);padding:16px;overflow-y:auto}
+.voile.on{display:grid}
+.carte-menu{width:min(560px,100%);padding:28px 30px}
+.carte-menu h1{margin:0;font:700 clamp(30px,6vw,44px)/1.05 "Cinzel",serif;color:var(--or);letter-spacing:.04em;text-align:center}
+.carte-menu .accroche{margin:6px 0 18px;text-align:center;color:var(--muted)}
+.carte-menu section{border-top:1px solid var(--bord);padding:16px 0 4px}
+.tuiles[hidden],.menu-pause[hidden]{display:none}
+.menu-pause{display:grid;gap:12px;border-top:1px solid var(--bord);padding-top:18px}
+.menu-pause button{min-height:52px;font:700 17px "Cinzel",serif;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);cursor:pointer}
+.menu-pause button.principal{border-color:var(--or);color:var(--or);background:#2a2219}
+.menu-pause button:hover{border-color:var(--or)}
+body.accueil #hud,body.accueil #panneau,body.accueil #raccourcis{display:none}
+body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radial-gradient(ellipse at 50% 35%,#24301b 0%,#141a10 55%,#080a06 100%)}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--bord);padding-top:18px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:12px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);cursor:pointer;text-align:center}
+.tuiles button:hover,.tuiles button:focus-visible{border-color:var(--or);background:#2a2219}
+.tuiles b{font:700 19px "Cinzel",serif;color:var(--or)}
+.tuiles span{font-size:13px;color:var(--muted)}
+.retour{float:right;min-height:34px;padding:0 12px;background:none;border:1px solid var(--bord);color:var(--muted);cursor:pointer}
+.retour:hover{color:var(--or);border-color:var(--or)}
+@media (max-width:420px){.tuiles{grid-template-columns:1fr}.tuiles button{min-height:70px}}
+.carte-menu h2{margin:0 0 4px;font:700 18px "Cinzel",serif;color:var(--ink)}
+.carte-menu p{margin:0 0 12px;color:var(--muted)}
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.choix button{min-height:44px;background:var(--bouton);border:1px solid var(--bord);cursor:pointer;font-weight:700}
+.choix button[aria-pressed="true"]{border-color:var(--or);color:var(--or);background:#2a2219}
+#btn-reprendre{width:100%;margin-bottom:4px}
+.liste-missions{display:grid;gap:8px}
+#infobulle{position:fixed;z-index:5;display:none;flex-direction:column;gap:2px;width:260px;padding:8px 10px;pointer-events:none;font-size:14px;color:var(--muted)}
+#infobulle.on{display:flex}
+#infobulle b{font:700 15px "Cinzel",serif;color:var(--or)}
+#infobulle .ico{width:16px;height:16px;vertical-align:-3px}
+#bandeau-pause{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 18px;display:none;pointer-events:none;color:var(--or);font:700 16px "Cinzel",serif;letter-spacing:.05em;max-width:calc(100vw - 24px);text-align:center}
+#bandeau-pause.on{display:block}
+#bandeau-creatif{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 18px;display:none;pointer-events:none;color:var(--or);font:700 16px "Cinzel",serif;z-index:4}
+#bandeau-creatif.on{display:block}
+#btn-creatif-retour{position:fixed;top:14px;left:14px;display:none;z-index:4;min-height:40px;padding:0 16px;cursor:pointer;color:var(--or);font:700 15px "Cinzel",serif}
+#btn-creatif-retour.on{display:block}
+#btn-creatif-brouillard{position:fixed;top:14px;right:14px;display:none;z-index:4;min-height:40px;padding:0 16px;cursor:pointer;color:var(--or);font:700 15px "Cinzel",serif}
+#btn-creatif-brouillard.on{display:block}
+#btn-creatif-animal{position:fixed;top:62px;right:14px;display:none;z-index:4;min-height:40px;padding:0 16px;cursor:pointer;color:var(--or);font:700 15px "Cinzel",serif}
+#btn-creatif-animal.on{display:block}#btn-creatif-animal:hover{border-color:var(--or)}#btn-creatif-brouillard:hover{border-color:var(--or)}
+#btn-creatif-retour:hover{border-color:var(--or)}#bandeau-creatif small{display:block;font:500 13px "Alegreya Sans",sans-serif;color:var(--muted)}
+.tuiles button[data-aller="creatif"]{grid-column:1/-1;min-height:70px}
+#bandeau-pause small{display:block;font:500 13px "Alegreya Sans",sans-serif;color:var(--muted);letter-spacing:0}
+#raccourcis button[aria-pressed="true"]{border-color:var(--or);color:var(--or)}
+.nom-clan{color:var(--bleu);font-weight:700;margin-top:2px}
+.champ{display:grid;gap:4px;margin-bottom:10px;color:var(--muted)}
+.champ select{font:inherit;font-size:16px;min-height:44px;padding:0 8px;background:#1b1712;border:1px solid var(--bord);color:var(--ink)}
+.champ input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;background:#1b1712;border:1px solid var(--bord);color:var(--ink)}
+.champ input:focus-visible{outline:2px solid var(--or)}
+.couleurs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.couleurs button{width:44px;height:44px;border:2px solid #000;cursor:pointer}
+.couleurs button[aria-pressed="true"]{outline:2px solid var(--or);outline-offset:2px}
+.choix2{grid-template-columns:repeat(2,1fr)}
+.liste-missions button{text-align:left}
+.objectifs{margin:0 0 18px;padding-left:20px;color:var(--ink)}
+.objectifs li{margin:4px 0}
+#ia.objectif{color:var(--or)}
+#aide-objectif{color:var(--muted);font-size:14px}
+
+.prod button.verrou{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.prod button.verrou small{color:var(--or);font-size:11px;white-space:normal}
+
+/* Dialogues de fin de mission (dialogues.js) */
+#dialogue{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(rgba(5,5,3,.25),rgba(5,5,3,.88));padding:0 16px 20vh;z-index:50;cursor:pointer}
+#dialogue.on{display:flex}
+.dlg-boite{display:flex;gap:18px;align-items:flex-end;width:min(900px,100%);background:rgba(29,24,18,.96);border:1px solid var(--or);box-shadow:0 10px 40px rgba(0,0,0,.6);padding:16px 20px}
+#dlg-portrait{width:200px;height:154px;flex:none;background:radial-gradient(#3e5230,#1d2716);border:1px solid var(--bord);border-radius:6px}
+.dlg-corps{flex:1;min-width:0}
+#dlg-nom{font:700 22px "Cinzel",serif;color:var(--or);margin-bottom:6px;letter-spacing:.03em}
+#dlg-texte{font-size:18px;line-height:1.5;color:var(--ink);min-height:4.5em;margin:0 0 12px}
+.dlg-boite.recit #dlg-texte{font-style:italic;color:var(--muted);text-align:center}
+.dlg-boutons{display:flex;gap:10px;justify-content:flex-end}
+#dlg-suivant{font:700 16px "Cinzel",serif;min-height:42px;padding:0 22px;border:1px solid var(--or);background:#2a2219;color:var(--or);cursor:pointer}
+#dlg-suivant:hover{background:#3a2f22}
+#dialogue .secondaire{min-height:42px;font-size:14px}
+@media (max-width:600px){.dlg-boite{flex-direction:column;align-items:stretch}#dlg-portrait{width:100%;height:auto;aspect-ratio:13/10}}
+
+.curseur{display:block}.curseur span{float:right;color:var(--or)}.curseur input[type=range]{width:100%;margin-top:6px;accent-color:var(--or)}
+
+.sous-titre{margin:14px 0 6px;font:700 15px "Cinzel",serif;color:var(--or)}
+.choix-cartes{flex-wrap:wrap}
+#coop-code-affiche{margin:10px 0;text-align:center;font:700 38px/1.1 "Cinzel",serif;letter-spacing:.35em;color:var(--or);text-transform:uppercase}
+#coop-code-affiche:empty{display:none}
+#coop-code{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+.choix-cartes button{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 150px;padding:6px}.choix-cartes img{width:100%;max-width:200px;aspect-ratio:8/5;border:1px solid var(--bord);image-rendering:auto}
+
+/* Multijoueur : équipes et cases du salon */
+#multi-cases { display: grid; gap: 8px; margin: 8px 0 12px; }
+.equipe-multi { border: 1px solid rgba(255,255,255,.18); border-left-width: 6px; border-radius: 8px; padding: 6px 10px; display: grid; gap: 4px; }
+.equipe-multi.eq-bleu { border-left-color: #4f7fc4; } .equipe-multi.eq-rouge { border-left-color: #b23a30; } .equipe-multi.eq-vert { border-left-color: #4d9a4e; }
+.case-multi { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.case-multi button { min-width: 96px; }
+#multi-amis, #multi-etat { margin: 6px 0; }
+
+/* Code du salon multijoueur : toujours visible dans les menus */
+#code-salon{width:fit-content;margin:0 auto 12px;padding:4px 14px;border:1px solid var(--or);border-radius:8px;background:rgba(0,0,0,.45);font:700 15px/1.3 "Cinzel",serif;letter-spacing:.12em;color:var(--or)}
+#code-salon b{font-size:22px;letter-spacing:.3em;margin-left:6px}
+#code-salon[hidden]{display:none}
+/* Écran de fin de mission : les boutons − et + de l'écureuil gardaient la taille des gros boutons (#fin button) et se chevauchaient. Mise en page sur deux lignes : nom, niveau, − et + ; dessous, le détail de la statistique */
+#fin .heros-rpg .stat button{min-height:30px;height:30px;width:30px;padding:0;font:700 16px/1 "Cinzel",serif}
+.heros-rpg .stat{grid-template-columns:minmax(70px,auto) minmax(0,1fr) 30px 30px;row-gap:2px}
+.heros-rpg .stat>b{grid-column:1;grid-row:1}
+.heros-rpg .stat>.pips{grid-column:2;grid-row:1;text-align:left}
+.heros-rpg .stat>button:nth-of-type(1){grid-column:3;grid-row:1}
+.heros-rpg .stat>button:nth-of-type(2){grid-column:4;grid-row:1}
+.heros-rpg .stat>.val{grid-column:1/-1;grid-row:2;overflow-wrap:anywhere;line-height:1.3;margin-bottom:4px}
+
+/* Augmentations de mission : cartes à collectionner */
+#augments .boite{max-width:860px;width:100%;background:radial-gradient(ellipse at top,rgba(80,60,20,.55),rgba(10,10,6,.95))}
+#augments h2{margin:0;text-align:center;font:700 26px "Cinzel",serif;color:var(--or);text-shadow:0 0 14px rgba(255,200,80,.5)}
+#augments .accroche{text-align:center}
+#augments-liste{display:flex;gap:14px;justify-content:center;margin-top:16px;flex-wrap:wrap;perspective:900px}
+#augments-liste .augment{position:relative;flex:1 1 200px;max-width:250px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:34px 14px 16px;border-radius:16px;cursor:pointer;color:#fff;text-align:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,#1b1710),#14110b 70%);border:2px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 30px rgba(0,0,0,.5);
+  animation:carteArrive .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*.14s);transition:transform .2s,box-shadow .2s}
+#augments-liste .augment:hover,#augments-liste .augment:focus-visible{transform:translateY(-8px) scale(1.04);box-shadow:0 0 34px var(--c),inset 0 0 30px rgba(0,0,0,.4)}
+#augments-liste .augment i{font-style:normal;font-size:64px;line-height:1;filter:drop-shadow(0 0 12px var(--c));animation:flotte 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}
+#augments-liste .augment b{font:700 18px "Cinzel",serif;color:var(--c);text-shadow:0 0 8px rgba(0,0,0,.8)}
+#augments-liste .augment span{font:400 14px/1.35 system-ui,sans-serif;color:#eee}
+#augments-liste .augment em{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:700 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#111;background:var(--c);padding:2px 10px;border-radius:99px;font-style:normal}
+#augments-liste .r-epique{animation:carteArrive .55s cubic-bezier(.2,1.4,.4,1) both,brille 2.2s ease-in-out .8s infinite;animation-delay:calc(var(--i)*.14s),.8s}
+#augments-liste.fini .augment:not(.choisie){opacity:0;transform:scale(.7);transition:all .4s;pointer-events:none}
+#augments-liste .choisie{animation:choisie .65s ease-out forwards!important;pointer-events:none}
+@keyframes carteArrive{from{opacity:0;transform:translateY(60px) rotateY(80deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes flotte{50%{transform:translateY(-7px) scale(1.06)}}
+@keyframes brille{50%{box-shadow:0 0 40px var(--c),inset 0 0 30px rgba(0,0,0,.4)}}
+@keyframes choisie{0%{transform:scale(1)}40%{transform:scale(1.18);box-shadow:0 0 70px var(--c)}100%{transform:scale(1.3);opacity:0}}
+.flash-augment{position:fixed;inset:0;z-index:99;display:grid;place-items:center;align-content:center;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 65%);animation:flashFond 1.6s ease-out forwards}
+.flash-augment i{font-style:normal;font-size:120px;filter:drop-shadow(0 0 30px var(--c));animation:flashIcone 1.6s ease-out forwards}
+.flash-augment b{font:700 28px "Cinzel",serif;color:#fff;text-shadow:0 0 14px var(--c),0 2px 4px #000;animation:flashIcone 1.6s ease-out forwards}
+@keyframes flashFond{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@keyframes flashIcone{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.2);opacity:1}100%{transform:scale(1.6) translateY(-60px);opacity:0}}
+@media (max-width:600px){#augments-liste .augment{flex-basis:100%;max-width:none;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;padding:30px 12px 12px}#augments-liste .augment i{font-size:44px}#augments-liste .augment span{flex-basis:100%}}
+
+#augments-relance{display:block;margin:14px auto 0;padding:8px 16px;border-radius:99px;background:#2a2417;color:#f3dca0;border:1px solid #8a7440;font:600 14px system-ui,sans-serif;cursor:pointer}
+#augments-relance[hidden],#pouvoir-aug[hidden]{display:none}
+#pouvoir-aug{position:fixed;right:12px;bottom:210px;z-index:30;width:84px;min-height:84px;padding:6px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:0;cursor:pointer;color:#fff;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,#1b1710),#14110b);border:3px solid var(--c);box-shadow:0 0 16px var(--c)}
+#pouvoir-aug i{font-style:normal;font-size:34px;line-height:1}
+#pouvoir-aug b{font:700 11px system-ui,sans-serif;text-align:center;line-height:1.1}
+#pouvoir-aug.attend{filter:grayscale(.7) brightness(.7);box-shadow:none}
+#pouvoir-aug.pret{animation:pretPouvoir 1.3s ease-in-out infinite}
+#pouvoir-aug.vise{outline:3px dashed #fff;animation:none}
+@keyframes pretPouvoir{50%{transform:scale(1.1);box-shadow:0 0 30px var(--c)}}
+
+/* Flèches du tutoriel */
+#guide{position:fixed;inset:0;pointer-events:none;z-index:25}
+.guide-fleche{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:2px}
+.guide-fleche i{font-style:normal;font-size:44px;line-height:1;color:#ffd24a;text-shadow:0 0 10px #000,0 0 18px #ff9f1c;animation:guideSaut .8s ease-in-out infinite}
+.guide-fleche b{font:700 14px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.85);border:1px solid #ffd24a;border-radius:99px;padding:3px 10px;white-space:nowrap;order:-1}
+.guide-fleche.bord i{animation:none}
+@keyframes guideSaut{50%{transform:translateY(10px)}}
+#guide-msg{position:absolute;left:50%;top:110px;transform:translateX(-50%);font:700 16px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.88);border:2px solid #ffd24a;border-radius:12px;padding:8px 14px;animation:pretPouvoir 1.3s ease-in-out infinite}
+.guide-bouton{outline:3px solid #ffd24a!important;outline-offset:2px;animation:guideBouton 1s ease-in-out infinite}
+@keyframes guideBouton{50%{box-shadow:0 0 22px 6px #ffd24a;transform:scale(1.07)}}
