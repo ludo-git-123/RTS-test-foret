@@ -542,14 +542,16 @@ function dessinerNoeud(n) {
   });
   const graine = Math.round(n.x * 7 + n.y * 13);
   PINS.map((q, i) => [q, i]).filter(([, i]) => i < debout).sort((a, b) => a[0][1] - b[0][1])
-    .forEach(([[x, y], i]) => { const v = (graine + i * 5) % 3, feuillu = (graine + i) % 3 === 0; sapin(n.x + x * r, n.y + y * r, feuillu ? 17 : 18, feuillu ? 'feuillu' : 'pin', v); });
+    .forEach(([[x, y], i]) => { const v = (graine + i * 5) % 3, feuillu = (graine + i) % 3 === 0;
+      if (n.feu > 0) { ctx.drawImage(imageDeco('arbreBrule', v), n.x + x * r - 48, n.y + y * r - 72, 96, 96); return; } // en feu : troncs calcinés, plus de feuilles
+      sapin(n.x + x * r, n.y + y * r, feuillu ? 17 : 18, feuillu ? 'feuillu' : 'pin', v); });
   if (n.feu > 0) { // forêt brûlée : le bosquet brûle encore (flammes qui dansent, lueur, temps restant)
     const t = etat.temps, k = Math.min(1, n.feu / 20); // les flammes baissent dans les 20 dernières secondes
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(n.x, n.y - 30, 0, n.x, n.y - 30, 75); g.addColorStop(0, `rgba(255,120,30,${.35 * k})`); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.fillRect(n.x - 75, n.y - 105, 150, 150);
     ctx.globalCompositeOperation = 'source-over';
     PINS.forEach(([x, y], i) => { if (i >= debout) return;
-      const px = n.x + x * r, py = n.y + y * r - 22, f = .7 + .3 * Math.sin(t * 9 + i * 2.1), hh = (18 + 8 * Math.sin(t * 6 + i)) * k * f;
+      const px = n.x + x * r, py = n.y + y * r - 14, f = .7 + .3 * Math.sin(t * 9 + i * 2.1), hh = (18 + 8 * Math.sin(t * 6 + i)) * k * f;
       for (const [coul, l, dy] of [['#c8361a', 1, 0], ['#f28a22', .7, 3], ['#ffd86a', .38, 6]]) { ctx.fillStyle = coul; ctx.beginPath(); ctx.moveTo(px - 7 * l, py + dy); ctx.quadraticCurveTo(px - 6 * l, py - hh * l * .5 + dy, px + Math.sin(t * 7 + i) * 3, py - hh * l + dy); ctx.quadraticCurveTo(px + 6 * l, py - hh * l * .5 + dy, px + 7 * l, py + dy); ctx.closePath(); ctx.fill(); }
     });
     if (estVisible(n.x, n.y)) { const s = Math.ceil(n.feu), txt = 'En feu ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); ctx.font = '600 12px "Alegreya Sans", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,4,.8)'; ctx.strokeText(txt, n.x, n.y + 30); ctx.fillStyle = '#ffb060'; ctx.fillText(txt, n.x, n.y + 30); }

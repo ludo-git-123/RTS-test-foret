@@ -301,7 +301,7 @@ const CARTES = {
   // Escarmouche : la forêt brûlée (21/12/2026). Un incendie a ravagé la forêt : cendres, troncs calcinés, braises qui fument encore.
   // Deux crêtes de basalte par moitié ne laissent que des passages étroits ; une colline calcinée au centre, deux plateaux et deux buttes. Les bosquets sont les derniers îlots verts.
   foret_brulee: {
-    nom: 'La Forêt Brûlée', escarmouche: true, deuxOrdis: true, resume: 'Une forêt ravagée par le feu : les derniers îlots d’arbres verts sont précieux. Des crêtes de basalte ne laissent que des passages étroits ; au centre, une colline calcinée cernée de rochers. Relief : 3 collines (vision +40 %) et 2 plateaux à rampes (vision +30 %, portée +20 %). Les bosquets du centre brûlent encore pendant 3 min 30 ; les cendres brûlantes au nord et au sud du centre blessent ; les coupe-feu (bandes de terre) font aller plus vite.',
+    nom: 'La Forêt Brûlée', escarmouche: true, deuxOrdis: true, resume: 'Une forêt ravagée par le feu : les derniers îlots d’arbres verts sont précieux. Des crêtes de basalte ne laissent que des passages étroits ; au centre, une colline calcinée cernée de rochers. Relief : 3 collines (vision +40 %) et 2 plateaux à rampes (vision +30 %, portée +20 %). Les bosquets du centre brûlent encore pendant 3 min 30 ; les cendres brûlantes au nord et au sud du centre blessent.',
     obstacles: symObstacles([
       { x: 1110, y: 250, r: 62 }, { x: 1160, y: 380, r: 72 },                               // crête nord-ouest… (passage étroit)
       { x: 1230, y: 690, r: 78 }, { x: 1270, y: 830, r: 66 },                               // …puis la suite de la crête
@@ -315,7 +315,6 @@ const CARTES = {
       { type: 'plateau', x: 830, y: 560, r: 150 }, { type: 'plateau', x: 2370, y: 1440, r: 150 }],
     enFeu: { x: 1600, y: 1000, r: 450, duree: 210 },                       // les bosquets du centre brûlent encore au début : on ne peut les couper qu'une fois le feu éteint (3 min 30)
     chaudes: [{ x: 1600, y: 690, r: 85 }, { x: 1600, y: 1310, r: 85 }],    // cendres brûlantes aux entrées nord et sud du centre : elles blessent les animaux au sol qui y restent
-    coupeFeu: [[[450, 1000], [1230, 1000]], [[1970, 1000], [2750, 1000]]], // bandes de terre nue (larges de 120) : les animaux au sol y vont plus vite
     bosquetsFixes: true, // placés à la main (calcul d'équilibre : chaque départ a sa part de bois), pas d'ajout automatique
     gisements: [
       [170, 1480, 1200], [290, 1450, 1200], [410, 1470, 1200], [2960, 1400, 1200], [2840, 1420, 1200], [2720, 1410, 1200],
@@ -766,8 +765,7 @@ function dessinerSol() { // image de toute la carte (à mi-résolution : ce sont
   if (A.cendres) { // forêt brûlée : traînées noires laissées par le feu (dans le sens du vent), puis coupe-feu et cendres brûlantes
     let s = 991; const h = () => (s = (s * 16807) % 2147483647) / 2147483647;
     c.lineCap = 'round';
-    for (let i = 0; i < 46; i++) { const x = BX0 + h() * (BX1 - BX0), y = BY0 + h() * (BY1 - BY0), l = 180 + h() * 380, a = -.5 + (h() - .5) * .3;
-      c.strokeStyle = `rgba(8,6,4,${.12 + h() * .14})`; c.lineWidth = 20 + h() * 50; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + (h() - .5) * 60, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+    // (traînées noires retirées le 21/12 : elles faisaient de fausses ombres)
     for (const [[x1, y1], [x2, y2]] of CA.coupeFeu || []) { // coupe-feu : bande de terre nue aux bords irréguliers, qui s'efface aux deux bouts
       const w = CONFIG.brulee.largeurCoupeFeu, L2 = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(L2 / 14), ux = (x2 - x1) / L2, uy = (y2 - y1) / L2;
       for (const [coul, k, a0] of [['rgba(40,30,20,', 1.25, .35], ['rgba(118,96,66,', 1, .8], ['rgba(150,124,88,', .55, .35]]) for (let s = 0; s <= n; s++) {
@@ -788,7 +786,8 @@ function dessinerSol() { // image de toute la carte (à mi-résolution : ce sont
 function preparerAmbiance() {
   const A = ambiance(); let s = 4242 + carteActive.length * 97; const h = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const gis = CARTES[carteActive].gisements;
-  const libre = (x, y, m) => !OBSTACLES.some(o => Math.hypot(o.x - x, o.y - y) < o.r + m) && !gis.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 55);
+  const CA = CARTES[carteActive], zones = (CA.reliefs || []).concat(CA.passerelles || [], CA.chaudes || []);
+  const libre = (x, y, m) => !OBSTACLES.some(o => Math.hypot(o.x - x, o.y - y) < o.r + m) && !gis.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 55 + m) && !zones.some(z => Math.hypot(z.x - x, z.y - y) < z.r + m); // pas de décor dans un rocher, un bosquet, sur le relief ni sur les cendres brûlantes
   TACHES = Array.from({ length: A.taches.nombre }, () => ({ x: h() * L, y: h() * H, rx: 120 + h() * 260, ry: 60 + h() * 130, a: h() * 3, c: A.taches.couleurs[Math.floor(h() * A.taches.couleurs.length)] }));
   DECORS = [];
   for (const [nom, n0] of Object.entries(A.deco)) {
@@ -800,7 +799,7 @@ function preparerAmbiance() {
       if (nom === 'roseaux' && h() < .7) { const etangs = OBSTACLES.filter(o => o.etang); if (etangs.length) { const e = etangs[Math.floor(h() * etangs.length)], a = h() * 6.28; x = e.x + Math.cos(a) * (e.r + 14); y = e.y + Math.sin(a) * (e.r + 10); } }
       if (x == null) { x = BX0 + 30 + h() * (BX1 - BX0 - 60); y = BY0 + 30 + h() * (BY1 - BY0 - 60); }
       if (A.rouge && (nom === 'ronce' || nom === 'os' || nom === 'braises') && h() < .5) { x = A.rouge[0] + (h() - .5) * A.rouge[2] * 2; y = A.rouge[1] + (h() - .5) * A.rouge[2]; } // plus nombreux près des Ronces
-      if (!libre(x, y, nom === 'roseaux' ? 6 : 22) || x < BX0 + 20 || y < BY0 + 20 || x > BX1 - 20 || y > BY1 - 20) continue;
+      if (!libre(x, y, nom === 'roseaux' ? 6 : nom === 'arbreBrule' || nom === 'arbreMort' || nom === 'tronc' ? 45 : 22) || x < BX0 + 20 || y < BY0 + 20 || x > BX1 - 20 || y > BY1 - 20) continue;
       DECORS.push({ nom, v: i % 4, x, y }); i++;
     }
   }

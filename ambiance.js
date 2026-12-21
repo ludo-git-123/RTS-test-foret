@@ -254,7 +254,7 @@ const LUEUR = (() => { const t = document.createElement('canvas'); t.width = t.h
   r.addColorStop(0, 'rgba(240,255,150,1)'); r.addColorStop(.25, 'rgba(200,240,90,.6)'); r.addColorStop(1, 'rgba(160,220,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return t; })();
 function initDecor() {
   oiseaux = []; plongeons = []; particules = []; alertes = []; derniereAlerte = null; traces = []; ronds = [];
-  for (const n of etat.noeuds) for (let k = 0; k < 2; k++) {
+  for (const n of etat.noeuds) if (!(n.feu > 0)) for (let k = 0; k < 2; k++) { // pas d'oiseau dans un bosquet en feu
     const x = n.x + (Math.random() - .5) * 50, y = n.y - 30 - Math.random() * 15;
     oiseaux.push({ x, y, vx: 0, vy: 0, vol: false, t: 0, battement: Math.random() * 6 });
   }
@@ -295,7 +295,7 @@ function majAmbiance(dt) { // tourne seulement quand la partie avance
     } else {
       o.t += dt; o.x += o.vx * dt; o.y += o.vy * dt;
       if (o.t > 25) { // revient se poser sur un bosquet
-        const n = etat.noeuds[Math.floor(Math.random() * etat.noeuds.length)];
+        const sains = etat.noeuds.filter(v => !(v.feu > 0) && !v.ronce), n = sains[Math.floor(Math.random() * sains.length)];
         if (n) { o.x = n.x + (Math.random() - .5) * 50; o.y = n.y - 30 - Math.random() * 15; }
         o.vol = false;
       }
