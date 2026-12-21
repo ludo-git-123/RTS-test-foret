@@ -131,13 +131,17 @@ function lancer(mode) {
   if (mode.creatif) { enPause = false; basculerPause(false); return; } // pas de briefing : on survole
   if (mode.type === 'campagne') { // briefing avant la mission
     const M = mission();
-    document.getElementById('brief-titre').textContent = `Mission ${M.numero} · ${M.titre}`;
-
-    document.getElementById('brief-texte').textContent = `${M.briefing} Carte : ${CARTES[M.carte].nom}.`;
-    if (CONFIG.campagne.rpg.actif) { // campagne RPG : rappel du ratel et de son plafond d'améliorations
+    document.getElementById('brief-chap').textContent = `Chapitre ${M.numero}`;
+    document.getElementById('brief-titre').textContent = M.titre;
+    document.getElementById('brief-texte').textContent = M.briefing;
+    let fiche = `Carte : ${CARTES[M.carte].nom}.`;
+    if (CONFIG.campagne.rpg.actif) { // campagne RPG : rappel du héros et de son plafond d'améliorations
       const dep = Object.keys(CONFIG.campagne.rpg.stats).reduce((x, k) => x + niveauStat(k), 0), pl = plafondHeros(M.numero);
-      document.getElementById('brief-texte').textContent += ` Tu pars avec ${nomHeros()} ton écureuil et tes castors : à toi de bâtir ton armée.` + (dep > pl ? ` Dans cette mission, ${nomHeros()} utilise ${pl} de ses ${dep} points d'amélioration (ses meilleures statistiques sont un peu réduites).` : '');
+      fiche += ` Tu pars avec ${nomHeros()} ton écureuil et tes castors : à toi de bâtir ton armée.` + (dep > pl ? ` Dans cette mission, ${nomHeros()} utilise ${pl} de ses ${dep} points d'amélioration (ses meilleures statistiques sont un peu réduites).` : '');
     }
+    document.getElementById('brief-fiche').textContent = fiche;
+    { const cv = document.getElementById('brief-portrait'), qui = ({ 1: 'pique', 2: 'grondebois', 3: 'pique', 4: 'machefer', 5: 'gueule', 6: 'ecaille' })[M.numero]; // médaillon du personnage de la mission
+      cv.style.display = qui ? '' : 'none'; if (qui) medaillon(cv.getContext('2d'), qui, cv.width, 0); }
     document.getElementById('brief-objectifs').innerHTML = M.etapes.map(e => `<li>${e.texte}</li>`).join('');
     document.getElementById('briefing').classList.add('on');
     enPause = true;

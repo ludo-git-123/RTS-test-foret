@@ -5,12 +5,13 @@
 // {heros} = nom de l'écureuil (renommable).
 // =====================================================================
 const PERSOS = { // qui parle : nom affiché et dessin du portrait (vrais dessins du jeu, yeux normaux)
-  heros:      { nom: () => nomHeros(), type: 'heros', k: 4.2, y: 30 },
-  pique:      { nom: 'Pique-Fesses', skin: 'herisson', k: 4.6, y: 26 },
-  grondebois: { nom: 'Miel-de-Guerre', skin: 'grondebois', type: 'tank', k: 3.3, y: 36 },
-  machefer:   { nom: 'Le Glouton Boulimique', skin: 'machefer', type: 'ratel', k: 3.3, y: 26 },
-  gueule:     { nom: 'Prince Pustule', skin: 'crapaud', k: 4.4, y: 28 },
-  ecaille:    { nom: 'Mamie Venin', skin: 'vipere', k: 4.4, y: 34 },
+  // tete : [x, y, zoom] de la tête dans le dessin de l'animal, pour le portrait en médaillon (gros plan sur la tête)
+  heros:      { nom: () => nomHeros(), type: 'heros', tete: [13, -9, 5.8] },
+  pique:      { nom: 'Pique-Fesses', skin: 'herisson', tete: [15, -2, 5.2] },
+  grondebois: { nom: 'Miel-de-Guerre', skin: 'grondebois', type: 'tank', tete: [20, -12, 4.8] },
+  machefer:   { nom: 'Le Glouton Boulimique', skin: 'machefer', type: 'ratel', tete: [22, -4, 4.8] },
+  gueule:     { nom: 'Prince Pustule', skin: 'crapaud', tete: [9, -6, 4.6] },
+  ecaille:    { nom: 'Mamie Venin', skin: 'vipere', tete: [21, -14, 5.2] },
   recit:      { nom: '' }                                              // narration : pas de portrait
 };
 const DIALOGUES_FIN = {
@@ -48,12 +49,40 @@ const DIALOGUES_FIN = {
       ['recit', "Fin de la campagne. Bravo, chef !"]]
 };
 
+// Portrait en médaillon : gros plan sur la tête, fond de forêt au crépuscule, cerclage doré (sert aux dialogues, au briefing et aux paroles en mission)
+function medaillon(c, cle, W, t = 0) {
+  const P = PERSOS[cle]; if (!P || !P.tete) return; const [hx, hy, z] = P.tete, R = W / 2;
+  const sauve = etat ? etat.temps : 0; if (etat) etat.temps = t;
+  c.clearRect(0, 0, W, W); c.save(); c.beginPath(); c.arc(R, R, R - W * .03, 0, 7); c.clip();
+  const g = c.createRadialGradient(W * .42, W * .36, 2, R, R, W * .62); g.addColorStop(0, '#eadcb0'); g.addColorStop(.42, '#8ea578'); g.addColorStop(1, '#2c412d'); c.fillStyle = g; c.fillRect(0, 0, W, W);
+  c.fillStyle = 'rgba(28,46,28,.38)'; for (const [x, w] of [[.1, .1], [.82, .12], [.95, .08]]) { c.beginPath(); c.arc(W * x, W * .48, W * w, 0, 7); c.fill(); c.fillRect(W * x - W * w * .18, W * .48, W * w * .36, W); }
+  const s = z * W / 180 * (1 + Math.sin(t * 2.2) * .012); c.translate(R - hx * s, W * .56 - hy * s); c.scale(s, s);
+  if (P.skin) dessinerCreature(c, { skin: P.skin, type: P.type, camp: 'bleu', anim: 0 }, false); else dessinerAnimal(c, P.type, 'bleu', 0, false, false, 0);
+  c.restore(); if (etat) etat.temps = sauve;
+  const v = c.createRadialGradient(R, R, R * .55, R, R, R); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = v; c.beginPath(); c.arc(R, R, R - W * .03, 0, 7); c.fill();
+  c.lineWidth = W * .035; c.strokeStyle = '#c9a45c'; c.beginPath(); c.arc(R, R, R - W * .025, 0, 7); c.stroke();
+  c.lineWidth = Math.max(1, W * .008); c.strokeStyle = 'rgba(60,40,18,.9)'; c.beginPath(); c.arc(R, R, R - W * .06, 0, 7); c.stroke();
+}
+const persoParNom = nom => Object.keys(PERSOS).find(k => { const n = PERSOS[k].nom; return (typeof n === 'function' ? n() : n) === nom; });
+// Paroles pendant la mission : petit cartouche en bas de l'écran avec le médaillon de celui qui parle
+let paroles = [], paroleT = 0;
+function parler(qui, texte) {
+  const cle = persoParNom(qui); if (!cle) { signaler(`${qui} : « ${texte} »`, true); return; }
+  paroles.push([cle, qui, texte]); if (paroles.length === 1) montrerParole();
+}
+function montrerParole() {
+  let el = document.getElementById('parole');
+  if (!el) { el = document.createElement('div'); el.id = 'parole'; el.innerHTML = '<canvas width="128" height="128"></canvas><div><b></b><p></p></div>'; document.body.appendChild(el); el.addEventListener('click', () => { paroleT = 0; }); }
+  const [cle, qui, texte] = paroles[0]; el.querySelector('b').textContent = qui; el.querySelector('p').textContent = `« ${texte} »`;
+  medaillon(el.querySelector('canvas').getContext('2d'), cle, 128, 0); el.classList.add('on'); paroleT = 3.5 + texte.length * .045;
+  const tic = () => { if ((paroleT -= .1) <= 0) { el.classList.remove('on'); paroles.shift(); if (paroles.length) setTimeout(montrerParole, 350); return; } setTimeout(tic, 100); }; setTimeout(tic, 100);
+}
 let dialogue = null, dlgBlocage = 0; // dlgBlocage : juste après le dialogue, Entrée/Espace ne déclenchent pas « Rejouer » par erreur
 function lancerDialogue(lignes, fin) {
   let v = document.getElementById('dialogue');
   if (!v) {
     v = document.createElement('div'); v.id = 'dialogue';
-    v.innerHTML = `<div class="dlg-boite"><canvas id="dlg-portrait" width="260" height="200"></canvas>
+    v.innerHTML = `<div class="dlg-boite"><canvas id="dlg-portrait" width="320" height="320"></canvas>
       <div class="dlg-corps"><div id="dlg-nom"></div><p id="dlg-texte"></p>
       <div class="dlg-boutons"><button type="button" id="dlg-passer" class="secondaire">Passer</button><button type="button" id="dlg-suivant">Suivant ▸</button></div></div></div>`;
     document.body.appendChild(v);
@@ -75,7 +104,7 @@ function montrerLigne() {
   dialogue.texte = brut.replace(/\{heros\}/g, nomHeros()); dialogue.montre = 0; dialogue.qui = qui;
   const nom = typeof P.nom === 'function' ? P.nom() : P.nom;
   document.getElementById('dlg-nom').textContent = nom;
-  document.getElementById('dlg-portrait').style.display = P.skin || P.type ? 'block' : 'none';
+  document.getElementById('dlg-portrait').style.display = P.tete ? 'block' : 'none';
   document.querySelector('#dialogue .dlg-boite').classList.toggle('recit', !nom);
   document.getElementById('dlg-suivant').textContent = dialogue.i === dialogue.lignes.length - 1 ? 'Continuer ▸' : 'Suivant ▸';
 }
@@ -98,19 +127,6 @@ function animerDialogue(ms) { // texte qui s'écrit + portrait qui respire (seul
   dialogue.montre = Math.min(dialogue.texte.length, dialogue.montre + dt * 55);
   document.getElementById('dlg-texte').textContent = dialogue.texte.slice(0, Math.floor(dialogue.montre));
   const P = PERSOS[dialogue.qui] || PERSOS.recit, cv = document.getElementById('dlg-portrait');
-  if (P.skin || P.type) {
-    const c = cv.getContext('2d'), sauve = etat.temps; etat.temps = ms / 1000;
-    c.clearRect(0, 0, cv.width, cv.height);
-    { const W = cv.width, Hh = cv.height, g = c.createLinearGradient(0, 0, 0, Hh); // fond du portrait : forêt au crépuscule, halo clair derrière le personnage
-      g.addColorStop(0, '#5b7f8c'); g.addColorStop(.55, '#6f8f5a'); g.addColorStop(1, '#3d5230'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
-      const h = c.createRadialGradient(W * .46, Hh * .48, 8, W * .46, Hh * .48, W * .42); h.addColorStop(0, 'rgba(255,238,190,.75)'); h.addColorStop(1, 'rgba(255,238,190,0)'); c.fillStyle = h; c.fillRect(0, 0, W, Hh);
-      c.fillStyle = 'rgba(28,45,28,.55)'; for (const [x, w, t] of [[18, 26, .42], [70, 20, .55], [190, 30, .38], [236, 22, .5]]) { c.fillRect(x, Hh * t, w * .35, Hh); c.beginPath(); c.arc(x + w * .17, Hh * t, w * .9, 0, 6.3); c.fill(); }
-      c.fillStyle = 'rgba(40,58,30,.9)'; c.fillRect(0, Hh * .86, W, Hh * .14); }
-    c.save(); c.translate(cv.width * .46, cv.height * .5 + P.y); c.scale(P.k, P.k);
-    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 9, 16, 3, 0, 0, 7); c.fill();
-    if (P.skin) dessinerCreature(c, { skin: P.skin, type: P.type, camp: 'bleu', anim: 0 }, false);
-    else dessinerAnimal(c, P.type, 'bleu', 0, false, false, 0);
-    c.restore(); etat.temps = sauve;
-  }
+  if (P.tete) medaillon(cv.getContext('2d'), dialogue.qui, cv.width, ms / 1000);
   requestAnimationFrame(animerDialogue);
 }

@@ -29,7 +29,7 @@ function poserRoncesAlea(n, cx, cy, rmin, rmax) { // n buissons autour de (cx, c
   if (poses) construireGrille();
   return poses;
 }
-const dire = (qui, texte) => signaler(`${qui} : « ${texte} »`, true);
+const dire = (qui, texte) => parler(qui, texte); // paroles en mission : cartouche avec le médaillon de celui qui parle (dialogues.js)
 function departLac(boisCastors = 6) { // base du Lac et castors qui coupent
   for (let i = 0; i < boisCastors; i++) { const u = creerUnite('bleu', 'ouvrier', 200 + i * 40, 1600); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
 }
