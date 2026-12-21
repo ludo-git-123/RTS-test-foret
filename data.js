@@ -714,7 +714,7 @@ function dessinerReliefs(c) {
       for (let py = y - ry - 2; py <= y + ry + 4; py += st) for (let px = x - r - L; px <= x + r + L; px += st) {
         const h = hz(px, py); if (h <= .3) continue;
         const nx = (hz(px - st, py) - hz(px + st, py)) / (2 * st), ny = (hz(px, py - st) - hz(px, py + st)) / (2 * st) / .8, pente = Math.hypot(nx, ny), n = Math.hypot(nx, ny, 1);
-        let lum = Math.max(0, (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n) * .9 + .18 + (rnd() - .5) * .07;
+        let lum = Math.max(0, (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n) * .8 + .48 + (rnd() - .5) * .07; // plus de lumière ambiante que les collines : la falaise reste lisible
         const k = pente > 1.2 ? coul.roche : h < H - .5 ? coul.terre : coul.dessus; // falaise : roche ; rampe : terre tassée ; dessus : herbe rase
         if (pente > 1.2) lum *= .85 + .15 * Math.sin((py - h) * .9 + Math.sin(px * .07) * 3); // strates dans la roche
         const devant = Math.max(0, h - hz(px, py + st));
