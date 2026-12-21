@@ -70,7 +70,8 @@ function ouvrirMenu() {
   document.getElementById('menu').classList.add('on');
 }
 function fermerMenu() { document.getElementById('menu').classList.remove('on'); enPause = false; }
-function bandeauCreatif(on) { for (const id of ['bandeau-creatif', 'btn-creatif-retour', 'btn-creatif-brouillard', 'btn-creatif-animal']) document.getElementById(id).classList.toggle('on', !!on); }
+function bandeauCreatif(on) { document.body.classList.toggle('creatif', !!on); // en mode créatif : pas de panneau de partie ni de barre d'actions (ils chevauchaient le bouton Retour)
+  for (const id of ['bandeau-creatif', 'btn-creatif-retour', 'btn-creatif-brouillard', 'btn-creatif-animal']) document.getElementById(id).classList.toggle('on', !!on); }
 // Mode créatif : bouton pour activer ou non le brouillard de guerre (réglage gardé dans les préférences)
 function majBoutonBrouillard() { const b = document.getElementById('btn-creatif-brouillard'); b.textContent = 'Brouillard de guerre : ' + (etat.creatifBrouillard ? 'oui' : 'non'); b.setAttribute('aria-pressed', !!etat.creatifBrouillard); }
 document.getElementById('btn-creatif-brouillard').addEventListener('click', () => {

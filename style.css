@@ -242,3 +242,5 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 #guide-msg{position:absolute;left:50%;top:110px;transform:translateX(-50%);font:700 16px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.88);border:2px solid #ffd24a;border-radius:12px;padding:8px 14px;animation:pretPouvoir 1.3s ease-in-out infinite}
 .guide-bouton{outline:3px solid #ffd24a!important;outline-offset:2px;animation:guideBouton 1s ease-in-out infinite}
 @keyframes guideBouton{50%{box-shadow:0 0 22px 6px #ffd24a;transform:scale(1.07)}}
+
+body.creatif #hud,body.creatif #raccourcis{display:none}

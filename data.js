@@ -703,6 +703,7 @@ function dessinerRelief() {
 }
 // Dessin des zones de relief (une seule fois, dans l'image du sol : aucun coût pendant la partie)
 function dessinerReliefs(c) {
+  const brule = ambiance().cendres; // forêt brûlée : collines et plateaux couleur cendre, pas d'herbe verte
   RELIEFS.forEach(z => {
     const { x, y, r } = z, ry = r * .8;
     const ell = (cx, cy, rx, rry) => { c.beginPath(); c.ellipse(cx, cy, rx, rry, 0, 0, Math.PI * 2); };
@@ -712,14 +713,14 @@ function dessinerReliefs(c) {
       for (const s of [-1, 1]) { // rampes : un chemin de terre en pente qui relie le sol au dessus du plateau
         const x0 = x + s * (r - 10), x1 = x + s * (r + 78), w = 34;
         c.beginPath(); c.moveTo(x0, y - w); c.lineTo(x1, y + h - w * .4); c.lineTo(x1, y + h + w * .9); c.lineTo(x0, y + w + 2); c.closePath();
-        const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#a89668'); g.addColorStop(1, '#7a6a48'); c.fillStyle = g; c.fill();
+        const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, brule ? '#5e544a' : '#a89668'); g.addColorStop(1, brule ? '#3b332c' : '#7a6a48'); c.fillStyle = g; c.fill();
         c.strokeStyle = 'rgba(40,30,18,.4)'; c.lineWidth = 1.5; c.stroke();
       }
       c.beginPath(); c.ellipse(x, y + h, r, ry, 0, 0, Math.PI); c.lineTo(x - r, y); c.ellipse(x, y, r, ry, 0, Math.PI, 0, true); c.closePath(); // la face de la falaise
-      const f = c.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, '#6f6049'); f.addColorStop(.5, '#8a7858'); f.addColorStop(1, '#4e4130'); c.fillStyle = f; c.fill();
+      const f = c.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, brule ? '#3a322b' : '#6f6049'); f.addColorStop(.5, brule ? '#4b4239' : '#8a7858'); f.addColorStop(1, brule ? '#211c17' : '#4e4130'); c.fillStyle = f; c.fill();
       c.strokeStyle = 'rgba(30,22,14,.35)'; c.lineWidth = 2; c.beginPath(); for (let i = 1; i < 14; i++) { const a = i / 14 * Math.PI, px = x + Math.cos(a) * r * .97, py = y + Math.sin(a) * ry * .97; c.moveTo(px, py + 2); c.lineTo(px + (i % 2 ? 2 : -2), py + h * (.55 + (i % 3) * .15)); } c.stroke(); // fissures
-      ell(x, y, r, ry); const g = c.createRadialGradient(x - r * .3, y - ry * .35, r * .1, x, y, r); g.addColorStop(0, '#b9aa78'); g.addColorStop(1, '#9c8c60'); c.fillStyle = g; c.fill(); // dessus plat, opaque
-      c.strokeStyle = 'rgba(235,222,170,.7)'; c.lineWidth = 3; c.stroke(); // arête éclairée du bord
+      ell(x, y, r, ry); const g = c.createRadialGradient(x - r * .3, y - ry * .35, r * .1, x, y, r); g.addColorStop(0, brule ? '#6e655b' : '#b9aa78'); g.addColorStop(1, brule ? '#4c443c' : '#9c8c60'); c.fillStyle = g; c.fill(); // dessus plat, opaque
+      c.strokeStyle = brule ? 'rgba(200,185,160,.45)' : 'rgba(235,222,170,.7)'; c.lineWidth = 3; c.stroke(); // arête éclairée du bord
     } else { // colline en 3D : hauteur calculée point par point, éclairage du soleil (haut gauche) selon la pente, vue de biais (le point monte de sa hauteur à l'écran)
       let sd = Math.round(x * 7 + y * 13); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       const hz = (px, py) => hauteurColline(z, px, py), st = 2, Ls = [-.55, -.62, .56]; // Ls : direction vers le soleil
@@ -728,7 +729,7 @@ function dessinerReliefs(c) {
         const h = hz(px, py); if (h <= .3) continue;
         const nx = (hz(px - st, py) - hz(px + st, py)) / (2 * st), ny = (hz(px, py - st) - hz(px, py + st)) / (2 * st) / .8, n = Math.hypot(nx, ny, 1);
         let lum = (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n; lum = Math.max(0, lum) * .85 + .2 + (rnd() - .5) * .06;          // éclairage + grain de l'herbe
-        const t = h / (r * .3), R = Math.round((70 + 60 * t) * lum + 14), G = Math.round((118 + 70 * t) * lum + 22), B = Math.round((52 + 30 * t) * lum + 8);
+        const t = h / (r * .3), R = Math.round((brule ? 84 + 46 * t : 70 + 60 * t) * lum + 14), G = Math.round((brule ? 76 + 40 * t : 118 + 70 * t) * lum + (brule ? 12 : 22)), B = Math.round((brule ? 64 + 32 * t : 52 + 30 * t) * lum + 8); // forêt brûlée : terre cendrée
         const devant = Math.max(0, h - hz(px, py + st)); // pente vers l'avant : on étire le point pour ne pas laisser de trou
         c.globalAlpha = Math.min(1, h / 5); c.fillStyle = `rgb(${R},${G},${B})`; c.fillRect(px, py - h, st + .6, st + devant + .6);
       }
@@ -736,7 +737,7 @@ function dessinerReliefs(c) {
       for (let k = 0; k < r * 1.1; k++) { // touffes d'herbe posées sur la surface, éclairées selon le côté
         const a = rnd() * 6.283, dd = Math.sqrt(rnd()) * .9, px = x + Math.cos(a) * r * dd, py = y + Math.sin(a) * ry * dd, h = hz(px, py); if (h < 2) continue;
         const cote = Math.cos(a) < 0 && Math.sin(a) < .3, l = 4 + rnd() * 5;
-        c.strokeStyle = cote ? 'rgba(235,248,175,.35)' : 'rgba(25,48,15,.3)'; c.lineWidth = 1.1;
+        c.strokeStyle = brule ? (k % 5 === 0 ? 'rgba(120,190,70,.55)' : cote ? 'rgba(210,200,180,.25)' : 'rgba(15,12,10,.35)') : cote ? 'rgba(235,248,175,.35)' : 'rgba(25,48,15,.3)'; c.lineWidth = 1.1; // brûlé : chaume sec et quelques pousses vertes
         c.beginPath(); c.moveTo(px, py - h); c.lineTo(px - 1.2, py - h - l); c.moveTo(px + 1, py - h); c.lineTo(px + 2.3, py - h - l * .8); c.stroke();
       }
       for (let k = 0; k < 3; k++) { // quelques rochers sur les pentes
@@ -767,12 +768,14 @@ function dessinerSol() { // image de toute la carte (à mi-résolution : ce sont
     c.lineCap = 'round';
     for (let i = 0; i < 46; i++) { const x = BX0 + h() * (BX1 - BX0), y = BY0 + h() * (BY1 - BY0), l = 180 + h() * 380, a = -.5 + (h() - .5) * .3;
       c.strokeStyle = `rgba(8,6,4,${.12 + h() * .14})`; c.lineWidth = 20 + h() * 50; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + (h() - .5) * 60, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
-    for (const [[x1, y1], [x2, y2]] of CA.coupeFeu || []) {
-      const w = CONFIG.brulee.largeurCoupeFeu * 2;
-      c.strokeStyle = 'rgba(60,44,28,.55)'; c.lineWidth = w + 26; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-      c.strokeStyle = '#7a6244'; c.lineWidth = w; c.stroke(); c.strokeStyle = 'rgba(160,132,92,.35)'; c.lineWidth = w * .5; c.stroke();
-      c.setLineDash([4, 18]); c.strokeStyle = 'rgba(50,36,22,.45)'; c.lineWidth = 3; for (const k of [-.25, .25]) { c.beginPath(); c.moveTo(x1, y1 + w * k); c.lineTo(x2, y2 + w * k); c.stroke(); } c.setLineDash([]); // traces de roues
-      for (let t = 0; t <= 1; t += .07) for (const k of [-1, 1]) { const x = x1 + (x2 - x1) * t + (h() - .5) * 14, y = y1 + (y2 - y1) * t + k * (w / 2 + 12); c.fillStyle = '#2a211a'; c.beginPath(); c.ellipse(x, y, 7, 3.5, 0, 0, 7); c.fill(); c.fillStyle = '#6e5636'; c.beginPath(); c.ellipse(x, y - 2, 6, 2.6, 0, 0, 7); c.fill(); } // souches au bord
+    for (const [[x1, y1], [x2, y2]] of CA.coupeFeu || []) { // coupe-feu : bande de terre nue aux bords irréguliers, qui s'efface aux deux bouts
+      const w = CONFIG.brulee.largeurCoupeFeu, L2 = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(L2 / 14), ux = (x2 - x1) / L2, uy = (y2 - y1) / L2;
+      for (const [coul, k, a0] of [['rgba(40,30,20,', 1.25, .35], ['rgba(118,96,66,', 1, .8], ['rgba(150,124,88,', .55, .35]]) for (let s = 0; s <= n; s++) {
+        const t = s / n, bout = Math.min(1, t / .12, (1 - t) / .12), x = x1 + (x2 - x1) * t + (h() - .5) * 10, y = y1 + (y2 - y1) * t + (h() - .5) * 8;
+        const rw = w * k * (.75 + h() * .35) * (.55 + .45 * bout); c.fillStyle = coul + (a0 * bout) + ')'; c.beginPath(); c.ellipse(x, y, 18 + h() * 10, rw, Math.atan2(uy, ux) + Math.PI / 2 * 0, 0, 7); c.fill();
+      }
+      c.setLineDash([4, 18]); c.strokeStyle = 'rgba(50,36,22,.4)'; c.lineWidth = 3; for (const k of [-.3, .3]) { c.beginPath(); c.moveTo(x1 + ux * 60, y1 + w * k); c.lineTo(x2 - ux * 60, y2 + w * k); c.stroke(); } c.setLineDash([]); // traces de roues
+      for (let t = .08; t <= .92; t += .09) for (const k of [-1, 1]) { const x = x1 + (x2 - x1) * t + (h() - .5) * 24, y = y1 + (y2 - y1) * t + k * (w + 6 + h() * 14); c.fillStyle = '#2a211a'; c.beginPath(); c.ellipse(x, y, 7, 3.5, 0, 0, 7); c.fill(); c.fillStyle = '#6e5636'; c.beginPath(); c.ellipse(x, y - 2, 6, 2.6, 0, 0, 7); c.fill(); } // souches au bord
     }
     for (const z of CA.chaudes || []) {
       const g = c.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r * 1.2); g.addColorStop(0, '#3a1608'); g.addColorStop(.6, '#22120a'); g.addColorStop(1, 'rgba(30,20,14,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(z.x, z.y, z.r * 1.2, z.r * .95, 0, 0, 7); c.fill();
