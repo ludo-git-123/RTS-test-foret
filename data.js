@@ -709,15 +709,24 @@ function dessinerReliefs(c) {
     if (z.type === 'plateau') { // bloc surélevé : dessus plat, face de falaise en dessous, deux rampes d'accès (gauche et droite)
       const h = 26; // hauteur de la falaise
       ell(x + 14, y + h + 10, r * 1.02, ry * 1.02); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); // ombre au sol
-      for (const s of [-1, 1]) { // rampes : un chemin de terre en pente qui relie le sol au dessus du plateau
-        const x0 = x + s * (r - 10), x1 = x + s * (r + 78), w = 34;
-        c.beginPath(); c.moveTo(x0, y - w); c.lineTo(x1, y + h - w * .4); c.lineTo(x1, y + h + w * .9); c.lineTo(x0, y + w + 2); c.closePath();
-        const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, brule ? '#5e544a' : '#a89668'); g.addColorStop(1, brule ? '#3b332c' : '#7a6a48'); c.fillStyle = g; c.fill();
-        c.strokeStyle = 'rgba(40,30,18,.4)'; c.lineWidth = 1.5; c.stroke();
-      }
       c.beginPath(); c.ellipse(x, y + h, r, ry, 0, 0, Math.PI); c.lineTo(x - r, y); c.ellipse(x, y, r, ry, 0, Math.PI, 0, true); c.closePath(); // la face de la falaise
       const f = c.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, brule ? '#3a322b' : '#6f6049'); f.addColorStop(.5, brule ? '#4b4239' : '#8a7858'); f.addColorStop(1, brule ? '#211c17' : '#4e4130'); c.fillStyle = f; c.fill();
       c.strokeStyle = 'rgba(30,22,14,.35)'; c.lineWidth = 2; c.beginPath(); for (let i = 1; i < 14; i++) { const a = i / 14 * Math.PI, px = x + Math.cos(a) * r * .97, py = y + Math.sin(a) * ry * .97; c.moveTo(px, py + 2); c.lineTo(px + (i % 2 ? 2 : -2), py + h * (.55 + (i % 3) * .15)); } c.stroke(); // fissures
+      // rampes (gauche et droite) : une pente de terre tassée qui descend du bord du plateau jusqu'au sol, bordée de pierres, avec sa face de côté visible
+      let sd = Math.round(x * 3 + y * 5); const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const terre = brule ? ['#5a5048', '#40372f'] : ['#b5a27a', '#8a7752'], flanc = brule ? '#2c251f' : '#5a4a36', pierre = brule ? ['#4a4440', '#6a635c'] : ['#8a8478', '#b3ad9f'];
+      for (const s of [-1, 1]) {
+        const w = 38, L = 92, xi = x + s * r * Math.sqrt(1 - (w / ry) ** 2) * .985, xo = x + s * (r + L); // xi : bord du plateau (en haut), xo : pied de la rampe (au sol, plus bas de h)
+        const P = t => [xi + (xo - xi) * t, h * t]; // position le long de la pente : x, et descente
+        c.beginPath(); c.moveTo(xi, y + w); c.lineTo(xo, y + w + h); c.lineTo(xi, y + w + h); c.closePath(); c.fillStyle = flanc; c.fill(); // face de côté (devant)
+        const g = c.createLinearGradient(xi, 0, xo, 0); g.addColorStop(0, terre[0]); g.addColorStop(1, terre[1]);
+        c.beginPath(); c.moveTo(xi, y - w); c.quadraticCurveTo((xi + xo) / 2, y - w + h * .42, xo, y - w + h); c.lineTo(xo + s * 10, y + w + h + 2); c.quadraticCurveTo((xi + xo) / 2, y + w + h * .5, xi, y + w); c.closePath(); c.fillStyle = g; c.fill(); // surface en pente, le pied s'évase un peu
+        c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.2; for (let t = .18; t < .95; t += .19) { const [px, dy] = P(t); c.beginPath(); c.moveTo(px, y - w + dy + 1); c.lineTo(px + s * 2, y + w + dy - 1); c.stroke(); } // marches tassées
+        c.strokeStyle = 'rgba(255,240,200,.12)'; for (let t = .2; t < .95; t += .19) { const [px, dy] = P(t); c.beginPath(); c.moveTo(px - s * 2, y - w + dy + 1); c.lineTo(px, y + w + dy - 1); c.stroke(); }
+        for (const bord of [-1, 1]) for (let t = .05; t <= 1; t += .13) { const [px, dy] = P(t), py = y + bord * (w + 2) + dy + (bord > 0 ? 1 : -1), rr = 3.2 + rnd() * 2.2; // pierres de bordure
+          c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(px + 1.5, py + 1.5, rr * 1.2, rr * .7, 0, 0, 7); c.fill();
+          c.fillStyle = pierre[0]; c.beginPath(); c.ellipse(px, py, rr * 1.15, rr * .75, 0, 0, 7); c.fill(); c.fillStyle = pierre[1]; c.beginPath(); c.ellipse(px - rr * .3, py - rr * .25, rr * .55, rr * .32, 0, 0, 7); c.fill(); }
+      }
       ell(x, y, r, ry); const g = c.createRadialGradient(x - r * .3, y - ry * .35, r * .1, x, y, r); g.addColorStop(0, brule ? '#6e655b' : '#b9aa78'); g.addColorStop(1, brule ? '#4c443c' : '#9c8c60'); c.fillStyle = g; c.fill(); // dessus plat, opaque
       c.strokeStyle = brule ? 'rgba(200,185,160,.45)' : 'rgba(235,222,170,.7)'; c.lineWidth = 3; c.stroke(); // arête éclairée du bord
     } else { // colline en 3D : hauteur calculée point par point, éclairage du soleil (haut gauche) selon la pente, vue de biais (le point monte de sa hauteur à l'écran)
