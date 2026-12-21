@@ -728,7 +728,7 @@ function dessinerReliefs(c) {
       for (let py = y - ry; py <= y + ry; py += st) for (let px = x - r; px <= x + r; px += st) {
         const h = hz(px, py); if (h <= .3) continue;
         const nx = (hz(px - st, py) - hz(px + st, py)) / (2 * st), ny = (hz(px, py - st) - hz(px, py + st)) / (2 * st) / .8, n = Math.hypot(nx, ny, 1);
-        let lum = (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n; lum = Math.max(0, lum) * .85 + .2 + (rnd() - .5) * .06;          // éclairage + grain de l'herbe
+        let lum = (nx * Ls[0] + ny * Ls[1] + Ls[2]) / n; lum = Math.max(0, lum) * (brule ? 1.05 : .85) + (brule ? .1 : .2) + (rnd() - .5) * .06;          // éclairage + grain de l'herbe
         const t = h / (r * .3), R = Math.round((brule ? 84 + 46 * t : 70 + 60 * t) * lum + 14), G = Math.round((brule ? 76 + 40 * t : 118 + 70 * t) * lum + (brule ? 12 : 22)), B = Math.round((brule ? 64 + 32 * t : 52 + 30 * t) * lum + 8); // forêt brûlée : terre cendrée
         const devant = Math.max(0, h - hz(px, py + st)); // pente vers l'avant : on étire le point pour ne pas laisser de trou
         c.globalAlpha = Math.min(1, h / 5); c.fillStyle = `rgb(${R},${G},${B})`; c.fillRect(px, py - h, st + .6, st + devant + .6);
@@ -737,7 +737,7 @@ function dessinerReliefs(c) {
       for (let k = 0; k < r * 1.1; k++) { // touffes d'herbe posées sur la surface, éclairées selon le côté
         const a = rnd() * 6.283, dd = Math.sqrt(rnd()) * .9, px = x + Math.cos(a) * r * dd, py = y + Math.sin(a) * ry * dd, h = hz(px, py); if (h < 2) continue;
         const cote = Math.cos(a) < 0 && Math.sin(a) < .3, l = 4 + rnd() * 5;
-        c.strokeStyle = brule ? (k % 5 === 0 ? 'rgba(120,190,70,.55)' : cote ? 'rgba(210,200,180,.25)' : 'rgba(15,12,10,.35)') : cote ? 'rgba(235,248,175,.35)' : 'rgba(25,48,15,.3)'; c.lineWidth = 1.1; // brûlé : chaume sec et quelques pousses vertes
+        c.strokeStyle = brule ? (k % 3 === 0 ? 'rgba(120,190,70,.6)' : cote ? 'rgba(210,200,180,.25)' : 'rgba(15,12,10,.35)') : cote ? 'rgba(235,248,175,.35)' : 'rgba(25,48,15,.3)'; c.lineWidth = 1.1; // brûlé : chaume sec et quelques pousses vertes
         c.beginPath(); c.moveTo(px, py - h); c.lineTo(px - 1.2, py - h - l); c.moveTo(px + 1, py - h); c.lineTo(px + 2.3, py - h - l * .8); c.stroke();
       }
       for (let k = 0; k < 3; k++) { // quelques rochers sur les pentes

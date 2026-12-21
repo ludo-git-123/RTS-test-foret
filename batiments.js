@@ -478,7 +478,7 @@ function dessinerObstacleSur(ctx, o, i) {
     let g = 17 + i * 31; const h = () => (g = (g * 16807) % 2147483647) / 2147483647;
     for (let k = 0; k < 5; k++) { // mousse sur le dessus, côté ombre
       const a = -2.2 + h() * 1.6, d = rr * (.35 + h() * .5), x = o.x + Math.cos(a) * d * .9 + rr * .2, y = o.y - haut + Math.sin(a) * d * .5 + rr * .15;
-      const m = ctx.createRadialGradient(x, y, 0, x, y, rr * (.18 + h() * .18)); const sui = ambiance().cendres; m.addColorStop(0, sui ? 'rgba(18,14,12,.7)' : 'rgba(84,112,52,.75)'); m.addColorStop(1, sui ? 'rgba(18,14,12,0)' : 'rgba(84,112,52,0)'); // forêt brûlée : suie au lieu de mousse
+      const m = ctx.createRadialGradient(x, y, 0, x, y, rr * (.18 + h() * .18)); const sui = ambiance().cendres; m.addColorStop(0, sui ? 'rgba(18,14,12,.22)' : 'rgba(84,112,52,.75)'); m.addColorStop(1, sui ? 'rgba(18,14,12,0)' : 'rgba(84,112,52,0)'); // forêt brûlée : suie au lieu de mousse
       ctx.fillStyle = m; ctx.beginPath(); ctx.arc(x, y, rr * .4, 0, Math.PI * 2); ctx.fill();
     }
     for (let k = 0; k < 14; k++) { const x = o.x + (h() - .5) * rr * 1.5, y = o.y - haut + (h() - .5) * rr; rond(ctx, x, y, 1 + h() * 2.2, ambiance().cendres ? (h() < .5 ? 'rgba(170,165,155,.3)' : 'rgba(30,26,22,.35)') : h() < .5 ? 'rgba(200,190,140,.35)' : 'rgba(150,160,110,.3)'); } // lichen (cendre sur la forêt brûlée)
