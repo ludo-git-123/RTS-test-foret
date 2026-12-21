@@ -538,7 +538,7 @@ const AMBIANCES = {
     chemins: [[[300, 1700], [700, 1450], [1000, 1250], [1250, 700], [1700, 350], [2300, 350], [2900, 300]], [[300, 1700], [900, 1800], [1500, 1850], [2200, 1750], [2900, 1640]]],
     deco: { fleurs: 170, fleursBlanches: 80, buisson: 34, bouleau: 16, pierres: 18, champi: 8 } },
   foret_brulee: { herbe: '#3e3a33', eau: '#2b3638', roche: ['#3d3936', '#55504a'], rive: '#1d1915', cendres: true, braisesCentre: [1600, 1000],
-    taches: { couleurs: ['rgba(10,8,6,.35)', 'rgba(120,110,95,.18)', 'rgba(110,50,20,.14)', 'rgba(80,110,50,.16)'], nombre: 40 },
+    taches: { couleurs: ['rgba(30,24,18,.14)', 'rgba(120,110,95,.18)', 'rgba(110,50,20,.14)', 'rgba(80,110,50,.16)'], nombre: 40 },
     chemins: [[[300, 1700], [700, 1560], [950, 1430], [1250, 1300], [1600, 1250], [1950, 1150], [2300, 900], [2600, 600], [2900, 300]], [[300, 1700], [600, 1250], [900, 900], [1190, 545], [1700, 360], [2300, 330], [2900, 300]]],
     deco: { arbreBrule: 34, tronc: 22, braises: 20, cendre: 40, souche: 20, pousse: 26, pierres: 16, herbeSeche: 20 } },
   marais: { herbe: '#4c5c38', eau: '#3a5c56', roche: ['#76746a', '#8c8a80'], rive: '#3a3524',
