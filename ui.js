@@ -293,7 +293,7 @@ function avantVague() { // secondes avant la prochaine vague de la mission, ou n
   if (typeof m.prochaine !== 'number' || !isFinite(m.prochaine)) return null;
   return (m.numero === 5 || m.numero === 6) && !bossVivant(m.boss) ? null : m.prochaine - m.temps;
 }
-const numeroVague = () => { const m = etat.mission; return m && m.numero === 2 ? `${m.vague + 1} / ${VAGUES_2.length}` : m && m.numero === 4 ? `${m.embuscades.length + 1} / ${EMBUSCADES_4.length}` : ''; };
+const numeroVague = () => { const m = etat.mission; return m && m.numero === 2 ? `${m.vague + 1} / ${VAGUES_2.length}` : m && m.numero === 6 ? `${(m.sorties || 0) + 1}` : m && m.numero === 4 ? `${m.embuscades.length + 1} / ${EMBUSCADES_4.length}` : ''; };
 function etatUnite(u) {
   const t = u.tache;
   if (t) return { aller: 'Part couper du bois', recolte: 'Abat un arbre', retour: `Rapporte ${u.charge} bois`, construire: 'Bâtit', reparer: 'Répare' }[t.etat];
@@ -371,7 +371,7 @@ function majInterface(dt) {
   const ia = etat.ia, enVague = etat.unites.some(u => u.camp === 'rouge' && u.vague);
   const E = etat.mission && mission() && mission().etapes[etat.mission.etape];
   { // minuteur en haut à droite : temps de jeu, et prochaine vague quand son heure est connue
-    const s = avantVague(), n = numeroVague(), v = s == null ? '' : `${n ? 'Vague ' + n : 'Prochaine vague'} dans ${mmss(s)}`, el = $('min-vague');
+    const s = avantVague(), n = numeroVague(), v = s == null ? '' : `${n ? 'Vague ' + n : 'Prochaine vague'} dans ${mmss(s)}${etat.mission.numero === 6 ? ' · ' + compoVague6().split(' (')[0] : ''}`, el = $('min-vague');
     $('min-temps').textContent = mmss(etat.temps, true); if (el.textContent !== v) { el.textContent = v; el.hidden = !v; }
     $('minuteur').classList.toggle('proche', s != null && s <= 10);
   }
