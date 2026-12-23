@@ -108,15 +108,26 @@ function planMulti(mode) {
   }));
   return plan;
 }
-// 1v1v1 : chaque départ a au moins 5 bosquets à moins de 450 et 8 à moins de 700 ; on ajoute ceux qui manquent, toujours aux mêmes places (la carte des autres modes ne change pas)
+// 1v1v1 : les trois départs ont le même bois, aux mêmes distances du bastion : 7 bosquets proches (PROCHES_1V1V1) et 6 autres entre 450 et 700.
+// On retire ce qui est en trop et on ajoute ce qui manque, toujours aux mêmes places ; la carte des autres modes ne change pas
+const PROCHES_1V1V1 = [120, 130, 140, 225, 255, 285, 315], LOIN_1V1V1 = 6, RAPPROCHE_CW = 36 /* au centre-ouest, les castors font un petit détour pour rentrer : bosquets un peu plus près pour récolter autant (mesuré) */; // distances depuis le MUR du bastion (il est carré : le trajet des castors est ainsi le même dans toutes les directions)
 function garnirBois(sites) {
-  const C = CARTES[etat.carte], relief = (C.reliefs || []).concat(C.passerelles || []);
-  const nb = ([x, y], r) => etat.noeuds.filter(n => Math.hypot(n.x - x, n.y - y) < r).length;
+  const M = CONFIG.multi, C = CARTES[etat.carte], relief = (C.reliefs || []).concat(C.passerelles || []), dist = (n, s) => Math.hypot(n.x - s[0], n.y - s[1]);
+  const seul = (n, s) => sites.every(t => t === s || dist(n, t) >= 700); // à portée de ce départ seulement
   const libre = (x, y) => x > BX0 + 60 && x < BX1 - 60 && y > BY0 + 60 && y < BY1 - 60 && !OBSTACLES.some(o => Math.hypot(o.x - x, o.y - y) < o.r + 50) && !relief.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 45)
-    && !etat.noeuds.some(n => Math.hypot(n.x - x, n.y - y) < 110) && !etat.batiments.some(b => Math.hypot(b.x - x, b.y - y) < tailleBat(b) + 110);
-  for (const [r0, r1, mini, dans] of [[240, 440, 5, 450], [460, 690, 8, 700]]) for (const s of sites) for (let a = 0; a < 240 && nb(s, dans) < mini; a++) {
-    const r = r0 + (a % 6) * (r1 - r0) / 5, x = Math.round(s[0] + Math.cos(a * 2.4) * r), y = Math.round(s[1] + Math.sin(a * 2.4) * r);
-    if (libre(x, y)) etat.noeuds.push(creerNoeud(x, y, CONFIG.boisParBosquet));
+    && !etat.noeuds.some(n => Math.hypot(n.x - x, n.y - y) < 90) && !etat.batiments.some(b => Math.hypot(b.x - x, b.y - y) < tailleBat(b) + 85);
+  const roche = (n, s) => OBSTACLES.some(o => { for (let k = .15; k < 1; k += .1) if (Math.hypot(s[0] + (n.x - s[0]) * k - o.x, s[1] + (n.y - s[1]) * k - o.y) < o.r + 24) return true; return false; }); // un rocher ou une mare coupe le chemin
+  etat.noeuds = etat.noeuds.filter(n => sites.every(s => dist(n, s) >= 450));
+  for (const s of sites) {
+    const fuite = Math.atan2(...[1, 0].map(k => sites.reduce((a, t) => a + s[k] - t[k], 0))), abri = (Math.floor(fuite / (Math.PI / 2)) + .5) * Math.PI / 2; // du côté opposé aux deux adversaires, toujours en diagonale (même trajet pour tous)
+    const poser = (r, strict, mur) => { for (let k = 0; k < 48; k++) {
+      const a = abri + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24, d = r + (mur ? CONFIG.batiments.qg.taille / 2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) : 0), n = { x: Math.round(s[0] + Math.cos(a) * d), y: Math.round(s[1] + Math.sin(a) * d) };
+      if (libre(n.x, n.y) && (!strict || (seul(n, s) && !roche(n, s)))) { etat.noeuds.push(creerNoeud(n.x, n.y, CONFIG.boisParBosquet)); return true; }
+    } return false; };
+    for (const r0 of PROCHES_1V1V1) { const r = r0 - (s === M.sites.CW ? RAPPROCHE_CW : 0); poser(r, true, true) || poser(r, false, true); }
+    const loin = () => etat.noeuds.filter(n => { const d = dist(n, s); return d >= 450 && d < 700; });
+    for (const n of loin().filter(n => seul(n, s)).sort((a, b) => dist(b, s) - dist(a, s)).slice(0, Math.max(0, loin().length - LOIN_1V1V1))) etat.noeuds = etat.noeuds.filter(v => v !== n);
+    for (const r of [480, 530, 580, 630, 680, 500, 550, 600, 650]) if (loin().length < LOIN_1V1V1) poser(r, true);
   }
 }
 function demarrerMulti(mode, P) {
