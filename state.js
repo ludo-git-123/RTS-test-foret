@@ -108,9 +108,9 @@ function planMulti(mode) {
   }));
   return plan;
 }
-// 1v1v1 : les trois départs ont le même bois, aux mêmes distances du bastion : 7 bosquets proches (PROCHES_1V1V1) et 6 autres entre 450 et 700.
+// 1v1v1 : les trois départs ont le même bois, aux mêmes distances du bastion : 6 bosquets proches (PROCHES_1V1V1) et 5 autres entre 450 et 700.
 // On retire ce qui est en trop et on ajoute ce qui manque, toujours aux mêmes places ; la carte des autres modes ne change pas
-const PROCHES_1V1V1 = [120, 130, 140, 225, 255, 285, 315], LOIN_1V1V1 = 6, RAPPROCHE_CW = 36 /* au centre-ouest, les castors font un petit détour pour rentrer : bosquets un peu plus près pour récolter autant (mesuré) */; // distances depuis le MUR du bastion (il est carré : le trajet des castors est ainsi le même dans toutes les directions)
+const PROCHES_1V1V1 = [120, 130, 140, 225, 265, 315], LOIN_1V1V1 = 5, RAPPROCHE_CW = 40 /* au centre-ouest, les castors font un petit détour pour rentrer : bosquets un peu plus près pour récolter autant (mesuré) */; // distances depuis le MUR du bastion (il est carré : le trajet des castors est ainsi le même dans toutes les directions)
 function garnirBois(sites) {
   const M = CONFIG.multi, C = CARTES[etat.carte], relief = (C.reliefs || []).concat(C.passerelles || []), dist = (n, s) => Math.hypot(n.x - s[0], n.y - s[1]);
   const seul = (n, s) => sites.every(t => t === s || dist(n, t) >= 700); // à portée de ce départ seulement

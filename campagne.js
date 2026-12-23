@@ -40,7 +40,7 @@ function departLac(boisCastors = 6) { // base du Lac et castors qui coupent
 const MISSION_1 = {
   numero: 1, carte: 'clairiere', preparer: () => preparerMission1(),
   titre: 'Les Premières Ronces', genre: 'Apprentissage', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
-  briefing: "Vif-Argent, cette nuit, des ronces noires ont poussé au nord-est. Des animaux aux yeux rouges y ont bâti un avant-poste et ne répondent plus à personne. Pique-Fesses te confie quelques castors et une poignée de guerriers. Apprends à les mener, puis rase cet avant-poste.",
+  get briefing() { return nomHeros() + ", cette nuit, des ronces noires ont poussé au nord-est. Des animaux aux yeux rouges y ont bâti un avant-poste et ne répondent plus à personne. Pique-Fesses te confie quelques castors et une poignée de guerriers. Apprends à les mener, puis rase cet avant-poste."; }, // nom choisi par le joueur
   victoire: "L’avant-poste est tombé. Les ronces autour se fanent un peu, mais elles continuent de pousser plus loin. Pique-Fesses les regarde longtemps, sans rien dire, comme s’il les avait déjà vues…",
   defaite: 'Ton bastion est tombé. Les ronces gardent la forêt… pour cette fois.',
   // Flèches du tutoriel (dessinées par ui.js, seulement dans cette mission) : cibles dans le monde + boutons du panneau à faire briller
@@ -540,7 +540,7 @@ const MISSION_6 = {
   numero: 6, carte: 'citadelle', preparer: () => preparerMission6(),
   titre: 'Le Cœur des Ronces', genre: 'Assaut final', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
   briefing: "Au cœur des ronces se cache Mamie Venin. Trois cœurs de ronces la protègent et la soignent. Miel-de-Guerre et le Glouton Boulimique marchent avec toi, et Pique-Fesses aussi : il veut lui demander pardon. Tu sais maintenant qu’elle a été chassée à tort, mais tant que sa colère vit, la malédiction dévorera la forêt. Brise les cœurs de ronces, puis affronte-la.",
-  victoire: "Mamie Venin s’effondre au milieu des ronces. Vif-Argent s’approche, seul. Derrière lui, Pique-Fesses s’avance et baisse la tête : « Je t’ai accusée à tort. Pardonne-moi. » La vipère le regarde longtemps. Puis elle siffle doucement, et partout dans la forêt, les ronces noires se fanent. Les animaux ensorcelés se réveillent, perdus mais libres. Cette nuit-là, pour la première fois depuis vingt hivers, Mamie Venin dort près du Lac. Fin de la campagne, bravo, chef !",
+  get victoire() { return "Mamie Venin s’effondre au milieu des ronces. " + nomHeros() + " s’approche, seul. Derrière lui, Pique-Fesses s’avance et baisse la tête : « Je t’ai accusée à tort. Pardonne-moi. » La vipère le regarde longtemps. Puis elle siffle doucement, et partout dans la forêt, les ronces noires se fanent. Les animaux ensorcelés se réveillent, perdus mais libres. Cette nuit-là, pour la première fois depuis vingt hivers, Mamie Venin dort près du Lac. Fin de la campagne, bravo, chef !"; }, // nom choisi par le joueur
   defaite: 'Les ronces ont gagné. La campagne s’arrête ici… pour cette fois.',
   // 21/12/2026 : le dernier choix de la campagne
   choixFin: () => proposerChoix('Mamie Venin est à ta merci', 'Elle est à terre. Pique-Fesses attend ta décision. Ce choix change la fin de l’histoire.', [
