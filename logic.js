@@ -12,6 +12,7 @@ function mettreAJour(dt) {
   for (const u of etat.unites) {
     const T = CONFIG.unites[u.type];
     u.repath -= dt;
+    if (u.type === 'heros' && u.pv > 0 && u.pv < pvMax(u)) u.pv = Math.min(pvMax(u), u.pv + pvMax(u) * (u.regen ?? CONFIG.heros.regen) * dt); // l'écureuil se soigne tout seul
     if (u.rage > 0) u.rage -= dt; if (u.rageRecharge > 0) u.rageRecharge -= dt;
     if (u.saut > 0) { if ((u.saut -= dt) <= 0) atterrirHeros(u); continue; } // en plein bond : ni marche ni combat
     if (u.fixe) { u.chemin = []; u.poursuite = null; continue; } // roncier, racines, cœurs : ne bougent jamais
