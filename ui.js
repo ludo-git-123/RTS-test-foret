@@ -312,9 +312,10 @@ function statsHeros(u) { // l'écureuil : ses vraies valeurs dans cette mission 
 }
 function ficheUnite(u, ennemi) {
   const T = CONFIG.unites[u.type], titre = titreVeteran(u);
+  const ligne = [u.chef ? bossDe(u).desc : u.type === 'heros' ? T.role : '', titre ? `<b style="color:var(--or)">${titre}</b>` : ''].filter(Boolean).join(' · '); // description : boss et écureuil seulement
   const nom = u.chef ? `${bossDe(u).nom}, ${bossDe(u).titre}` : `${u.nom ? u.nom + ' · ' : ''}${T.nom}`;
   return `<div class="titre${ennemi ? ' ennemi' : ''}"><div>${img((u.skin ? 'sk-' + u.skin + '-' : '') + (ennemi ? 'r-' : '') + u.type)}${ennemi ? 'Ennemi · ' : ''}${nom}</div><span>${etatUnite(u)}</span></div>
-    <div class="astuce">${u.chef ? bossDe(u).desc : T.role}${titre ? ` · <b style="color:var(--or)">${titre}</b>` : ''}</div>${barreVieHTML(u.pv, pvMax(u))}
+    ${ligne ? `<div class="astuce">${ligne}</div>` : ''}${barreVieHTML(u.pv, pvMax(u))}
     <dl class="stats">${carte('PV', `${Math.ceil(u.pv)}/${pvMax(u)}`)}${carte('Abattus', u.victimes || 0)}${u.type === 'heros' ? statsHeros(u) : statsTypeUnite(T, bonusDegats(u.camp, u.type))}</dl>`;
 }
 function ficheBatiment(b, ennemi) {
