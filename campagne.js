@@ -132,13 +132,13 @@ const MISSION_2 = {
   },
   etapes: [
     { texte: 'Bâtis 2 tours de guet avant la première vague', progres: () => `${nbTours()} / 2`,
-      aide: () => `Première vague dans ${Math.max(0, Math.ceil(tVague(VAGUES_2[0].t) - etat.mission.temps))} s. Place les tours dans les passages entre les rochers, au nord et à l'est du bastion (castor, touche G).`,
+      aide: () => `Première vague dans ${Math.max(0, Math.ceil(tVague(VAGUES_2[0].t) - etat.mission.temps))} s (${compoVague2(VAGUES_2[0])}). Place les tours dans les passages entre les rochers, au nord et à l'est du bastion (castor, touche G).`,
       fini: () => nbTours() >= 2 || etat.mission.temps >= tVague(VAGUES_2[0].t) },
     { texte: 'Bâtis une Forge', aide: 'Sélectionne un castor, puis « Bâtir » → Forge (touche F). Ses améliorations rendront ta troupe bien plus solide. Les ours seront bientôt disponibles à l’Antre.',
       fini: () => etat.batiments.some(b => b.camp === 'bleu' && b.type === 'forge' && !b.enChantier) || etat.mission.vague >= 3 },
     { texte: "Tiens jusqu'à l'arrivée de Miel-de-Guerre",
       progres: () => `vague ${etat.mission.vague} / ${VAGUES_2.length}`,
-      aide: () => { const v = prochaineVague2(); return v ? `Prochaine vague dans ${Math.max(0, Math.ceil(tVague(v.t) - etat.mission.temps))} s, par ${v.cote === 'nord' ? 'le nord' : "l'est"}${v.chef ? ' : Miel-de-Guerre en personne !' : ''}. Répare tes bâtiments et coupe les ronces entre deux vagues.` : ''; },
+      aide: () => { const v = prochaineVague2(); return v ? `Prochaine vague (${etat.mission.vague + 1} / ${VAGUES_2.length}) dans ${Math.max(0, Math.ceil(tVague(v.t) - etat.mission.temps))} s, par ${v.cote === 'nord' ? 'le nord' : "l'est"} : ${compoVague2(v)}${v.chef ? ' en personne !' : ''}. Répare tes bâtiments et coupe les ronces entre deux vagues.` : ''; },
       fini: () => etat.mission.chef != null },
     { texte: 'Fais tomber Miel-de-Guerre (il sera libéré)',
       progres: () => pvBoss(etat.mission.chef),
@@ -166,6 +166,14 @@ function majCastors2(m) {
     else if (agr === 0) { m.evt = 2; etat.cristaux.bleu += 150 * vivants; signaler(`${vivants} castor(s) sauvé(s) ! Ils rapportent ${150 * vivants} bois et rejoignent le Lac.`, true); for (const id of m.castors) { const c = etat.unites.find(u => u.id === id); if (c) envoyerRecolter(c, noeudLePlusProche(c.x, c.y)); } }
   }
 }
+// Composition d'une vague (mission 2) : « 9 animaux (5 lynx, 2 porcs-épics, 2 ours) », avec les vrais nombres de la partie
+function compoVague2(v) {
+  const m = etat.mission, t0 = m.temps; m.temps = Math.max(t0, tVague(v.t)); // les effectifs dépendent du moment où la vague arrive
+  const parts = Object.entries(v.unites).map(([t, n]) => [t, renforts(n)]).filter(([, n]) => n > 0); m.temps = t0;
+  const total = parts.reduce((s, [, n]) => s + n, 0);
+  const nom = (t, n) => { const T = CONFIG.unites[t]; return `${n} ${(n > 1 ? T.pluriel : T.nom).toLowerCase()}`; };
+  return `${total} animaux (${parts.map(([t, n]) => nom(t, n)).join(', ')})${v.chef ? ' + Miel-de-Guerre' : ''}`;
+}
 function lancerVague2(v) {
   const liste = Object.entries(v.unites).flatMap(([t, n]) => Array(renforts(n)).fill(t));
   if (v.chef) liste.unshift('chef');
@@ -179,7 +187,7 @@ function lancerVague2(v) {
     etat.unites.push(u);
   });
   son('cor');
-  signaler(v.chef ? 'Miel-de-Guerre, l’ours ensorcelé, entre dans la bataille !' : `Une vague des Ronces arrive par ${v.cote === 'nord' ? 'le nord' : "l'est"} !`);
+  const compo = compoVague2(v); signaler(v.chef ? `Miel-de-Guerre, l’ours ensorcelé, entre dans la bataille ! (${compo})` : `Vague ${etat.mission.vague + 1} / ${VAGUES_2.length} par ${v.cote === 'nord' ? 'le nord' : "l'est"} : ${compo} !`, true);
 }
 
 // =====================================================================
