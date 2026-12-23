@@ -167,8 +167,8 @@ function majCastors2(m) {
   }
 }
 // « 7 animaux (3 lynx, 4 porcs-épics) » : effectifs réels d'un groupe des Ronces s'il arrivait maintenant (un lynx de moins, comme dans lancerGroupe)
-function compoGroupe(unites, retrait = 0) { // retrait : lynx en moins, en plus du lynx retiré partout
-  const parts = Object.entries(unites).map(([t, n]) => [t, renforts(n) - (t === 'soldat' ? (campagneRenforcee('rouge') ? 1 : 0) + retrait : 0)]).filter(([, n]) => n > 0), total = parts.reduce((s, [, n]) => s + n, 0);
+function compoGroupe(unites, retrait = {}) { // retrait : { soldat: 1, tireur: 2 } = animaux en moins, en plus du lynx retiré partout
+  const parts = Object.entries(unites).map(([t, n]) => [t, renforts(n) - (t === 'soldat' && campagneRenforcee('rouge') ? 1 : 0) - (retrait[t] || 0)]).filter(([, n]) => n > 0), total = parts.reduce((s, [, n]) => s + n, 0);
   return `${total} ${total > 1 ? 'animaux' : 'animal'} (${parts.map(([t, n]) => `${n} ${(n > 1 ? CONFIG.unites[t].pluriel : CONFIG.unites[t].nom).toLowerCase()}`).join(', ')})`;
 }
 // Composition d'une vague (mission 2) : « 9 animaux (5 lynx, 2 porcs-épics, 2 ours) », avec les vrais nombres de la partie
@@ -458,10 +458,11 @@ function preparerMission5() {
 // =====================================================================
 const COEURS_6 = [{ x: 1380, y: 340 }, { x: 2020, y: 340 }, { x: 1700, y: 600 }]; // un peu plus loin du bord après le recadrage (21/12/2026)
 const REPAIRE_6 = { x: 1700, y: 340 };
-const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, retraitSoldats: { 3: 2, 5: 1, 6: 2 } /* soldats en moins : vague 3 (−2), vague 5 (−1), vague 6 (−2) */, apresVague: 7, apresTroupe: { soldat: 4, tireur: 4, tank: 2, ratel: 3 } /* à partir de la vague 7 : 3 soldats, et le reste comme à la vague 6 (sans croissance) */ };
+const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, retraits: { 1: { tireur: 2 }, 2: { soldat: 1 }, 3: { soldat: 3 }, 4: { soldat: 1, tireur: 1 }, 5: { soldat: 2, tireur: 1 }, 6: { soldat: 3, tireur: 1 } } /* animaux en moins par vague, en plus du lynx retiré partout */, retraitApres: { soldat: 1 } /* vagues 7 et suivantes */, ecartPlus: { 4: 15, 5: 15, 6: 15 } /* secondes d'attente en plus avant ces vagues */, apresVague: 7, apresTroupe: { soldat: 4, tireur: 4, tank: 2, ratel: 3 } /* à partir de la vague 7 : 3 soldats, et le reste comme à la vague 6 (sans croissance) */ };
 // Vague n° v de la mission 6 : sa composition prévue, et son texte « 9 animaux (…) » au moment où elle arrivera
 const groupeVague6 = v => v === 1 ? CF_6.premiereTroupe : v >= CF_6.apresVague ? CF_6.apresTroupe : troupe([CF_6.groupe], v - 1); // à partir de la vague 7 : composition fixe (pas de croissance)
-const compoVague6 = () => { const m = etat.mission, v = (m.sorties || 0) + 1, t0 = m.temps; m.temps = Math.max(t0, m.prochaine); const c = compoGroupe(groupeVague6(v), CF_6.retraitSoldats[v] || 0); m.temps = t0; return c; };
+const retraitVague6 = v => CF_6.retraits[v] || CF_6.retraitApres;
+const compoVague6 = () => { const m = etat.mission, v = (m.sorties || 0) + 1, t0 = m.temps; m.temps = Math.max(t0, m.prochaine); const c = compoGroupe(groupeVague6(v), retraitVague6(v)); m.temps = t0; return c; };
 const annonceVague6 = () => { const m = etat.mission; return bossVivant(m.boss) ? `Vague ${(m.sorties || 0) + 1} dans ${mmss(m.prochaine - m.temps)} : ${compoVague6()}.` : ''; };
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 // 23/12/2026 : Mamie Venin ne se téléporte plus. À la moitié de sa vie, elle appelle 5 ensorcelés et s'enfuit vers le cœur vivant le plus proche,
@@ -538,11 +539,10 @@ const MISSION_6 = {
       majFuiteMamie(m, e, dt);
     }
     if (m.temps >= m.prochaine && e) { // sorties des ensorcelés
-      const retrait = CF_6.retraitSoldats[(m.sorties || 0) + 1]; // soldats en moins dans certaines vagues (numéro de la vague)
       const vague = (m.sorties || 0) + 1; // numéro de cette vague
       const compo = groupeVague6(vague), texte = compoVague6();
-      lancerGroupe(compo, CF_6.sortie.x, CF_6.sortie.y, true, retrait ? { soldat: retrait } : null); m.sorties = (m.sorties || 0) + 1;
-      m.prochaine += tVague(CF_6.intervalle); son('cor'); signaler(`Vague ${vague} : ${texte} sortent des ronces !`);
+      lancerGroupe(compo, CF_6.sortie.x, CF_6.sortie.y, true, retraitVague6(vague)); m.sorties = (m.sorties || 0) + 1;
+      m.prochaine += tVague(CF_6.intervalle) + (CF_6.ecartPlus[vague + 1] || 0); son('cor'); signaler(`Vague ${vague} : ${texte} sortent des ronces !`);
     }
   },
   etapes: [
