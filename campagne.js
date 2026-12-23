@@ -304,7 +304,7 @@ function preparerMission3() {
   construireGrille();
   for (const y of MUR_3.ys) poserRonce(MUR_3.x, y);
   construireGrille();
-  [['soldat', 640, 1560], ['soldat', 680, 1560], ['soldat', 720, 1560], ['tireur', 640, 1620], ['tireur', 680, 1620], ['tank', 780, 1600], ['tank', 820, 1600]] /* 21/12 : 1 lynx et 1 porc-épic en moins */
+  [['soldat', 640, 1560], ['soldat', 680, 1560], ['soldat', 720, 1560], ['tireur', 640, 1620], ['tireur', 680, 1620], ['tireur', 720, 1620], ['tank', 780, 1600], ['tank', 820, 1600]] /* 21/12 : 1 lynx et 1 porc-épic en moins */
     .forEach(([t, x, y]) => { const u = creerUnite('bleu', t, x, y); u.commando = true; etat.unites.push(u); });
   const mere = creerBoss('rouge', 'mereRonce', MERE_3.x, MERE_3.y); etat.unites.push(mere); etat.mission.mere = mere.id;
   for (const p of RACINES_3) { const r = creerBoss('rouge', 'racine', p.x, p.y); etat.unites.push(r); etat.mission.racines.push(r.id); }
