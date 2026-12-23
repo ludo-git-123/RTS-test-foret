@@ -42,7 +42,7 @@ const CONFIG = {
     nom: 'Vif-Argent',
     espece: 'l’écureuil',
     retour: 45,            // secondes avant qu'il revienne au bastion s'il tombe
-    rage: { touche: 'r', duree: 6, recharge: 35, cadence: 0.5, encaisse: 0.5 }, // Rage : frappe 2× plus vite et subit 2× moins de dégâts
+    rage: { touche: 'r', duree: 7, recharge: 30, cadence: 0.5, encaisse: 0.5 }, // Rage : frappe 2× plus vite et subit 2× moins de dégâts
     arrivee: { saut: 0.8, hauteur: 70, onde: 120, repousse: 22, secousse: 9 } // retour au bastion : il bondit du bastion et retombe en onde de choc (repousse les ennemis proches, sans dégâts)
   },
   batiments: {
@@ -154,9 +154,7 @@ const CONFIG = {
       stats: {
         vie:      { nom: 'Vie',      texte: '+20 % de PV',                     par: 0.20 },
         force:    { nom: 'Force',    texte: '+15 % de dégâts',                 par: 0.15 },
-        vivacite: { nom: 'Vivacité', texte: 'lance 12 % plus vite',            par: 0.12 },
-        portee:   { nom: 'Portée',   texte: '+20 de portée',                   par: 20 },
-        rage:     { nom: 'Rage',     texte: '+1,5 s de rage, recharge −5 s',   duree: 1.5, recharge: 5 }
+        portee:   { nom: 'Portée',   texte: '+20 de portée',                   par: 20 } // (Vivacité et Rage retirées le 23/12/2026 : leurs points sont rendus)
       }
     },
     pvEnnemis: 1.12,       // PV des animaux des Ronces (×)

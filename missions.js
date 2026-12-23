@@ -235,9 +235,7 @@ function appliquerStatsHeros(u) { // le ratel reçoit ses améliorations (campag
   const S = CONFIG.campagne.rpg.stats, T = CONFIG.unites.heros, L = niveauxHeros(etat.mission ? etat.mission.numero : 99), niveauStat = k => L[k];
   u.pv = u.pvMax = Math.round(T.pv * (1 + niveauStat('vie') * S.vie.par));
   u.kDeg = (1 + niveauStat('force') * S.force.par) * augK('degatsHeros');
-  u.kCad = 1 / (1 + niveauStat('vivacite') * S.vivacite.par);
   u.bonusPortee = niveauStat('portee') * S.portee.par;
-  u.rageBonus = niveauStat('rage');
 }
 function marquerTerminee(n) { if (!missionsTerminees().includes(n)) { try { localStorage.setItem('clans-foret-missions', JSON.stringify([...missionsLocales(), n])); } catch (e) {} } sauverProgression(); }
 (async () => { // lit la progression du compte, puis réunit les deux (rien n'est jamais effacé)

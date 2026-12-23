@@ -70,21 +70,20 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #fin .secondaire,.secondaire{font:700 16px "Cinzel",serif;min-height:46px;padding:0 22px;border:1px solid var(--bord);background:var(--bouton);color:var(--ink);cursor:pointer}
 #stats-fin{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:0 0 20px;color:var(--ink);font-size:15px}
 #stats-fin b{color:var(--or)}
-.heros-rpg{border:1px solid var(--bord);background:rgba(0,0,0,.18);padding:12px 14px;margin:0 0 14px;text-align:left}
-.heros-rpg h3{margin:0 0 6px;font:700 16px "Cinzel",serif;color:var(--or)}
+.heros-rpg{box-sizing:border-box;max-width:400px;border:1px solid var(--bord);background:rgba(0,0,0,.18);padding:8px 12px;margin:0 auto 12px;text-align:left}
+.heros-rpg h3{margin:0 0 4px;font:700 14px "Cinzel",serif;color:var(--or)}
 .heros-rpg .points{float:right;font-weight:700;color:var(--or)}
-.heros-rpg label{display:flex;gap:8px;align-items:center;margin:0 0 10px;color:var(--muted)}
-.heros-rpg input{flex:1;min-height:34px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);padding:0 8px;font:inherit}
-.heros-rpg .stat{display:grid;grid-template-columns:78px minmax(0,1fr) 84px 30px 30px;gap:6px 8px;align-items:center;margin:5px 0}
-.heros-rpg .stat .val{font-size:13px;color:var(--ink)}
-.heros-rpg .stat .val em{font-style:normal;color:#9fd07a;font-weight:700}
+.heros-rpg label{display:flex;gap:8px;align-items:center;margin:0 0 4px;color:var(--muted);font-size:13px}
+.heros-rpg input{flex:1;min-width:0;min-height:28px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);padding:0 8px;font:inherit}
+.heros-rpg .stat{display:grid;grid-template-columns:46px minmax(0,1fr) auto 28px 28px;gap:6px;align-items:center;margin:3px 0;font-size:13px}
 .heros-rpg .stat b{color:var(--ink)}
-.heros-rpg .stat small{color:var(--muted);font-size:12px}
-.heros-rpg .pips{letter-spacing:1px;color:var(--or);font-size:13px;white-space:nowrap;text-align:center}
-.heros-rpg .stat button{min-height:30px;padding:0;background:var(--bouton);border:1px solid var(--or);color:var(--or);font-weight:700;cursor:pointer}
-.heros-rpg .stat button:disabled{border-color:var(--bord);color:var(--muted);cursor:default;opacity:.5}
-.heros-rpg .bas{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
-.heros-rpg .bas button{background:none;border:1px solid var(--bord);color:var(--muted);min-height:28px;padding:0 10px;cursor:pointer}
+.heros-rpg .stat .val{color:var(--ink);line-height:1.2}
+.heros-rpg .stat .val em{font-style:normal;color:#9fd07a;font-weight:700;white-space:nowrap}
+.heros-rpg .pips{letter-spacing:0;color:var(--or);font-size:12px;white-space:nowrap}
+.heros-rpg .stat button,#fin .heros-rpg .stat button{width:28px;height:28px;min-height:28px;padding:0;background:var(--bouton);border:1px solid var(--or);color:var(--or);font:700 15px/1 "Cinzel",serif;cursor:pointer}
+.heros-rpg .stat button:disabled,#fin .heros-rpg .stat button:disabled{border-color:var(--bord);color:var(--muted);cursor:default;opacity:.5}
+.heros-rpg .bas{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--muted)}
+.heros-rpg .bas button,#fin .heros-rpg .bas button{background:none;border:1px solid var(--bord);color:var(--muted);min-height:24px;padding:0 8px;font:inherit;cursor:pointer}
 .voile{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,5,3,.62);padding:16px;overflow-y:auto}
 .voile.on{display:grid}
 .carte-menu{width:min(560px,100%);padding:28px 30px}
@@ -223,14 +222,6 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 #code-salon{width:fit-content;margin:0 auto 12px;padding:4px 14px;border:1px solid var(--or);border-radius:8px;background:rgba(0,0,0,.45);font:700 15px/1.3 "Cinzel",serif;letter-spacing:.12em;color:var(--or)}
 #code-salon b{font-size:22px;letter-spacing:.3em;margin-left:6px}
 #code-salon[hidden]{display:none}
-/* Écran de fin de mission : les boutons − et + de l'écureuil gardaient la taille des gros boutons (#fin button) et se chevauchaient. Mise en page sur deux lignes : nom, niveau, − et + ; dessous, le détail de la statistique */
-#fin .heros-rpg .stat button{min-height:30px;height:30px;width:30px;padding:0;font:700 16px/1 "Cinzel",serif}
-.heros-rpg .stat{grid-template-columns:minmax(70px,auto) minmax(0,1fr) 30px 30px;row-gap:2px}
-.heros-rpg .stat>b{grid-column:1;grid-row:1}
-.heros-rpg .stat>.pips{grid-column:2;grid-row:1;text-align:left}
-.heros-rpg .stat>button:nth-of-type(1){grid-column:3;grid-row:1}
-.heros-rpg .stat>button:nth-of-type(2){grid-column:4;grid-row:1}
-.heros-rpg .stat>.val{grid-column:1/-1;grid-row:2;overflow-wrap:anywhere;line-height:1.3;margin-bottom:4px}
 
 /* Augmentations de mission : cartes à collectionner */
 #augments .boite{max-width:860px;width:100%;background:radial-gradient(ellipse at top,rgba(80,60,20,.55),rgba(10,10,6,.95))}

@@ -171,17 +171,13 @@ function panneauHeros(avecNom, titre) { // le ratel et ses améliorations (écra
   return `<h3>${esc(titre || nomHeros() + ', ton écureuil')}<span class="points">${libres} point${libres > 1 ? 's' : ''}</span></h3>`
     + (avecNom ? `<label>Nom <input class="nom-heros" maxlength="20" autocomplete="off" placeholder="${esc(CONFIG.heros.nom)}" value="${esc(herosRPG.nom || '')}"></label>` : '')
     + Object.entries(R.stats).map(([k, S]) => { const n = niveauStat(k); return `<div class="stat" title="${esc(S.texte)} par niveau"><b>${S.nom}</b><span class="val">${valeurStat(k, n)}</span><span class="pips" aria-label="niveau ${n} sur ${R.niveauMax}">${'◆'.repeat(n)}${'◇'.repeat(R.niveauMax - n)}</span><button type="button" data-moins="${k}" aria-label="Retirer un point de ${S.nom}" ${n > 0 ? '' : 'disabled'}>−</button><button type="button" data-stat="${k}" aria-label="Améliorer ${S.nom}" ${libres > 0 && n < R.niveauMax ? '' : 'disabled'}>+</button></div>`; }).join('')
-    + `<div class="bas"><span>${R.pointsParMission} point${R.pointsParMission > 1 ? 's' : ''} par mission gagnée${R.plafond ? ` · mission N : ${R.pointsParMission > 1 ? R.pointsParMission + ' × ' : ''}(N − 1) points max` : ''}</span><button type="button" data-reset-heros>Réinitialiser</button></div>`;
+    + `<div class="bas"><span${R.plafond ? ` title="Mission N : ${R.pointsParMission > 1 ? R.pointsParMission + ' × ' : ''}(N − 1) points utilisés au maximum"` : ''}>${R.pointsParMission} point${R.pointsParMission > 1 ? 's' : ''} par mission gagnée</span><button type="button" data-reset-heros>Réinitialiser</button></div>`;
 }
-function valeurStat(k, n) { // statistique de base, puis ce que donnent les points : « 750 PV (+24 % ⇒ +180 PV) »
-  const virgule = v => String(v).replace('.', ','); // (fmt n'existe pas encore quand le menu s'affiche)
-  const S = CONFIG.campagne.rpg.stats[k], T = CONFIG.unites.heros, R = CONFIG.heros.rage, pc = Math.round(n * (S.par || 0) * 100);
-  const g = (t, total) => n ? ` <em>(${t} ⇒ ${total})</em>` : ' <small>(+' + S.texte.replace(/^\+\s?/, ' ') + ' par point)</small>';
-  if (k === 'vie') return `${T.pv} PV` + g(`+${pc} %`, `+${Math.round(T.pv * n * S.par)} PV`);
-  if (k === 'force') return `${T.degats} dégâts` + g(`+${pc} %`, `+${virgule((T.degats * n * S.par).toFixed(1))} dégâts`);
-  if (k === 'vivacite') return `1 coup / ${virgule(T.cadence)} s` + g(`+${pc} %`, `1 coup / ${virgule((T.cadence / (1 + n * S.par)).toFixed(2))} s`);
-  if (k === 'portee') return `portée ${T.portee}` + g(`+${n * S.par}`, `portée ${T.portee + n * S.par}`);
-  return `${R.duree} s, recharge ${R.recharge} s` + g(`+${n * S.duree} s`, `${R.duree + n * S.duree} s, recharge ${Math.max(5, R.recharge - n * S.recharge)} s`);
+function valeurStat(k, n) { // valeur actuelle, puis le bonus des points : « 696 PV +20 % » (le gain par point est dans l'infobulle)
+  const S = CONFIG.campagne.rpg.stats[k], T = CONFIG.unites.heros, bonus = n ? ` <em>+${k === 'portee' ? n * S.par : Math.round(n * S.par * 100) + ' %'}</em>` : '';
+  if (k === 'vie') return `${Math.round(T.pv * (1 + n * S.par))} PV${bonus}`;
+  if (k === 'force') return `${String(+(T.degats * (1 + n * S.par)).toFixed(1)).replace('.', ',')} dégâts${bonus}`;
+  return `${T.portee + n * S.par} de portée${bonus}`;
 }
 function ajusterHeros() { // plus de points dépensés que gagnés (ex. réglage changé) : on retire aux stats les plus hautes
   if (!progressionLue) return; // attendre la sauvegarde du compte avant de toucher à quoi que ce soit
@@ -452,7 +448,7 @@ function majInterface(dt) {
           : `Touche la carte pour placer : ${nom}`}</div>`;
       } else html += `<div class="astuce">Clic droit sur un ennemi : attaquer</div>`;
       if (hs) { const R = CONFIG.heros.rage, pret = !(hs.rageRecharge > 0);
-        html += `<div class="prod"><button type="button" data-rage="1" class="${pret ? '' : 'cher'}">${img('heros')}<span>${hs.rage > 0 ? 'En rage !' : 'Rage'}</span><small>${hs.rage > 0 ? `encore ${Math.ceil(hs.rage)} s` : pret ? `${String(dureeRage(hs)).replace('.', ',')} s` : `prête dans ${Math.ceil(hs.rageRecharge)} s`}</small><kbd>${R.touche.toUpperCase()}</kbd></button></div>
+        html += `<div class="prod"><button type="button" data-rage="1" class="${pret ? '' : 'cher'}">${img('heros')}<span>${hs.rage > 0 ? 'En rage !' : 'Rage'}</span><small>${hs.rage > 0 ? `encore ${Math.ceil(hs.rage)} s` : pret ? `${R.duree} s` : `prête dans ${Math.ceil(hs.rageRecharge)} s`}</small><kbd>${R.touche.toUpperCase()}</kbd></button></div>
           <div class="astuce">Rage : ${hs.nom} frappe deux fois plus vite et encaisse deux fois mieux pendant ${R.duree} s</div>`; }
     }
   } else if (insVisible) {
