@@ -5,12 +5,12 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #jeu{display:block;position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:crosshair}
 .boite{background:var(--panneau);border:1px solid var(--bord);border-radius:3px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(201,164,92,.12),0 8px 24px rgba(0,0,0,.5)}
-#hud{position:fixed;top:12px;left:12px;padding:10px 14px;pointer-events:none;max-width:min(440px,calc(100vw - 24px))}
-#hud b{font:700 18px/1.2 "Cinzel",serif;color:var(--or);letter-spacing:.04em}
+#hud{position:fixed;top:12px;left:12px;padding:10px 14px;pointer-events:none;max-width:min(340px,calc(100vw - 24px))}
+#hud b{font:700 15px/1.2 "Cinzel",serif;color:var(--or);letter-spacing:.04em}
 #hud .c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:5px}
 .ico{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
 .nz{color:var(--or);font-weight:700}.pr{color:var(--rouge)}
-#hud details{pointer-events:auto;margin-top:6px;color:var(--muted);font-size:14px}
+#hud details{pointer-events:auto;margin-top:2px;color:var(--muted);font-size:14px}
 #hud summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
 #hud ul{margin:4px 0 0;padding-left:18px}
 #panneau{position:fixed;left:12px;bottom:12px;width:min(300px,calc(62vw - 36px));max-height:calc(100vh - 200px);overflow-y:auto;padding:8px 10px;font-size:13px}
@@ -165,7 +165,12 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 #parole canvas{width:64px;height:64px;flex:none}
 #parole b{display:block;font:700 14px "Cinzel",serif;color:var(--or);letter-spacing:.03em}
 #parole p{margin:2px 0 0;color:var(--ink);font-size:15px;line-height:1.35}
-#ia.objectif{color:var(--or)}
+#ia.objectif{color:var(--or);font-size:15px;line-height:1.3}
+#details-mission.fixe summary{display:none}
+#bandeau-pause .btn-rejouer{pointer-events:auto;margin-top:8px;min-height:36px;padding:0 18px;font:700 14px "Cinzel",serif;background:var(--bouton);border:1px solid var(--or);color:var(--or);cursor:pointer}
+#bandeau-pause .btn-rejouer:hover{background:#3a2f22}
+.btn-rejouer.sur{color:#ff8a6b!important;border-color:#ff8a6b!important}
+.btn-rejouer[hidden]{display:none}
 #minuteur{position:fixed;top:12px;right:12px;padding:6px 14px;text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
 #minuteur b{display:block;font:700 20px/1.2 "Cinzel",serif;color:var(--or)}
 #minuteur span{display:block;font-size:13px;color:var(--ink)}

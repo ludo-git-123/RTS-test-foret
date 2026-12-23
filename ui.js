@@ -56,7 +56,7 @@ function ecranMenu(nom) { // menu principal (4 tuiles), menu de la partie (pause
   if (nom === 'accueil' && partieEnCours()) nom = 'pause'; // en pleine partie, « Retour » ramène au menu de la partie
   document.body.classList.toggle('accueil', !partieEnCours());
   document.getElementById('menu-accueil').hidden = nom !== 'accueil';
-  document.getElementById('menu-pause').hidden = nom !== 'pause';
+  document.getElementById('menu-pause').hidden = nom !== 'pause'; document.getElementById('btn-rejouer-menu').hidden = COOP.actif;
   const rp = document.getElementById('retour-parametres'); if (rp) rp.dataset.aller = COOP.salon && !COOP.actif ? 'coop-menu' : 'accueil'; // paramètres ouverts depuis le menu coop : retour au menu coop
   for (const e of document.querySelectorAll('#menu [data-ecran]')) e.hidden = e.dataset.ecran !== nom;
   const boite = document.querySelector('#menu .boite'); if (boite) boite.scrollTop = 0;
@@ -248,6 +248,22 @@ document.getElementById('augments-liste').addEventListener('click', e => {
   setTimeout(() => { document.getElementById('augments').classList.remove('on'); document.getElementById('augments-liste').classList.remove('fini'); enPause = false; appliquerAugment(b.dataset.augment); flashAugment(A); }, 650);
 });
 document.getElementById('rejouer').addEventListener('click', () => lancer(etat.mode));
+// Rejouer pendant la pause (bandeau de pause et menu de la partie) : deux clics, pour ne pas perdre la partie par erreur
+for (const b of ['btn-rejouer-pause', 'btn-rejouer-menu'].map(id => document.getElementById(id))) {
+  let minuterie = 0; const calme = () => { clearTimeout(minuterie); b.classList.remove('sur'); b.textContent = 'Rejouer'; };
+  b.addEventListener('click', () => {
+    if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Tout recommencer ?'; minuterie = setTimeout(calme, 3000); return; }
+    calme(); b.blur(); paroles = [];
+    for (const id of ['parole', 'barre-boss', 'augments', 'dialogue']) { const e = document.getElementById(id); if (e) e.classList.remove('on'); }
+    lancer(etat.mode);
+  });
+}
+// Détails de la mission : repliés ou non, au choix du joueur (gardé dans les préférences) ; sans choix, ouverts seulement au tutoriel
+document.querySelector('#details-mission summary').addEventListener('click', ev => { ev.preventDefault(); PREFS.detailsMission = !document.getElementById('details-mission').open; sauverPrefs(); majDetails(); });
+function majDetails() {
+  const d = document.getElementById('details-mission'), M = mission(), o = M ? PREFS.detailsMission ?? M.numero === 1 : true;
+  d.classList.toggle('fixe', !M); if (d.open !== o) d.open = o;
+}
 document.getElementById('btn-fin-menu').addEventListener('click', quitterPartie);
 document.getElementById('btn-quitter').addEventListener('click', quitterPartie);
 majChoixDifficulte(); majChoixCarte(); majListeMissions();
@@ -359,6 +375,7 @@ function majInterface(dt) {
     $('min-temps').textContent = mmss(etat.temps, true); if (el.textContent !== v) { el.textContent = v; el.hidden = !v; }
     $('minuteur').classList.toggle('proche', s != null && s <= 10);
   }
+  majDetails();
   { const M = mission(), t = M ? `Mission ${M.numero} · ${M.titre}` : '', nm = $('nom-mission'); if (nm.textContent !== t) { nm.textContent = t; nm.hidden = !t; } } // nom de la mission, en petit en haut à gauche
   $('ia').classList.toggle('objectif', !!E);
   if (E) { // campagne : objectif en cours

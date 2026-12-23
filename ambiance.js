@@ -440,7 +440,7 @@ function changerVitesse() { if (estInvite()) { signaler("C'est l'hôte qui règl
 function basculerPause(force) {
   if (estInvite() && force == null) { signaler("C'est l'hôte qui met la partie en pause"); return; }
   pauseJeu = force ?? !pauseJeu;
-  $('bandeau-pause').classList.toggle('on', pauseJeu);
+  $('bandeau-pause').classList.toggle('on', pauseJeu); $('btn-rejouer-pause').hidden = COOP.actif; // à plusieurs, on ne relance pas la partie des autres
   $('btn-pause').setAttribute('aria-pressed', pauseJeu);
   $('btn-pause').firstChild.textContent = pauseJeu ? 'Reprendre ' : 'Pause ';
 }
