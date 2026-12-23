@@ -326,7 +326,7 @@ function preparerMission3() {
 // =====================================================================
 const POINTS_4 = { gue: { x: 1450, y: 1150, nom: 'le Gué des Saules' }, pierre: { x: 2300, y: 820, nom: 'la Pierre-Levée' } };
 const EMBUSCADES_4 = [
-  { x: 1050, y: 1350, rayon: 320, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }, // 1re embuscade renforcée, avec un ours (20/12/2026 : était 3 lynx, 2 porcs-épics)
+  { x: 1050, y: 1350, rayon: 180, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }, // 1re embuscade renforcée, avec un ours (20/12/2026 : était 3 lynx, 2 porcs-épics)
   { x: 1450, y: 1150, rayon: 260, depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
   { x: 1900, y: 1000, rayon: 300, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } }
 ];
@@ -339,7 +339,7 @@ const RECIT_4 = [
   { x: 2300, y: 820,  rayon: 420, texte: 'La Pierre-Levée. Ici se tenaient les conseils des clans. Prépare-toi : quelqu’un la garde.' }
 ];
 // 23/12/2026 : annonce de la prochaine embuscade, avec le nombre d'animaux
-const prochaineEmbuscade4 = () => { const i = EMBUSCADES_4.findIndex((_, k) => !etat.mission.embuscades.includes(k)); return i < 0 ? 'Plus d’embuscade sur la route.' : `Prochaine embuscade (${etat.mission.embuscades.length + 1} / ${EMBUSCADES_4.length}) : ${compoGroupe(EMBUSCADES_4[i].unites)}.`; };
+const prochaineEmbuscade4 = () => { const i = EMBUSCADES_4.findIndex((_, k) => !etat.mission.embuscades.includes(k)); return i < 0 ? 'Plus d’embuscade sur la route.' : `Prochaine embuscade (${etat.mission.embuscades.length + 1} / ${EMBUSCADES_4.length}) : ${compoGroupe(EMBUSCADES_4[i].unites)}, quand Pique-Fesses aura avancé d’environ ${Math.max(1, Math.ceil((distHeros(EMBUSCADES_4[i]) - EMBUSCADES_4[i].rayon) / 10))} pas.`; };
 const herosVivant = () => trouver(etat.mission.heros);
 const distHeros = p => { const h = herosVivant(); return h ? Math.hypot(h.x - p.x, h.y - p.y) : Infinity; };
 const MISSION_4 = {
