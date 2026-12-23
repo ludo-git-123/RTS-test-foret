@@ -18,7 +18,7 @@ const CONFIG = {
   unites: {
     //                 nom            rayon  vitesse  pv   dégâts portée cadence vision coût temps(s)
     ouvrier: { nom: 'Castor',    pluriel: 'castors',     rayon: 10, vitesse: 110, pv: 50,  degats: 4,  portee: 32,  cadence: 1.0, vision: 200, cout: 50,  temps: 6,  touche: 'c', attaque: 'morsure', role: 'Abat le bois et bâtit' },
-    soldat:  { nom: 'Lynx',      pluriel: 'lynx',        rayon: 13, vitesse: 110, pv: 165, degats: 14, portee: 65,  cadence: 0.7, vision: 240, cout: 120, temps: 10, touche: 'l', attaque: 'griffe',  role: 'Rapide, frappe au corps à corps' },
+    soldat:  { nom: 'Lynx',      pluriel: 'lynx',        rayon: 13, vitesse: 110, pv: 165, degats: 15, portee: 65,  cadence: 0.7, vision: 240, cout: 120, temps: 10, touche: 'l', attaque: 'griffe',  role: 'Rapide, frappe au corps à corps' },
     tireur:  { nom: 'Porc-épic', pluriel: 'porcs-épics', rayon: 12, vitesse: 85,  pv: 115, degats: 22, portee: 190, cadence: 1.1, vision: 280, cout: 150, temps: 12, touche: 'p', attaque: 'piquant', role: 'Décoche ses piquants à distance' },
     tank:    { nom: 'Ours',      pluriel: 'ours',        rayon: 18, vitesse: 60,  pv: 580, degats: 44, portee: 44,  cadence: 1.8, vision: 260, cout: 250, temps: 17, touche: 'o', attaque: 'coup',    role: 'Cuirassé, lent, dévastateur au corps à corps' },
     hibou:   { nom: 'Hibou',     pluriel: 'hiboux',      rayon: 10, vitesse: 150, pv: 60,  degats: 3,  portee: 30,  cadence: 1.2, vision: 480, cout: 70,  temps: 8,  touche: 'u', attaque: 'griffe',  vole: true, role: 'Éclaireur : vole au-dessus des rochers et de l’eau, voit très loin, fragile' },
