@@ -166,6 +166,11 @@ function majCastors2(m) {
     else if (agr === 0) { m.evt = 2; etat.cristaux.bleu += 150 * vivants; signaler(`${vivants} castor(s) sauvé(s) ! Ils rapportent ${150 * vivants} bois et rejoignent le Lac.`, true); for (const id of m.castors) { const c = etat.unites.find(u => u.id === id); if (c) envoyerRecolter(c, noeudLePlusProche(c.x, c.y)); } }
   }
 }
+// « 7 animaux (3 lynx, 4 porcs-épics) » : effectifs réels d'un groupe des Ronces s'il arrivait maintenant (un lynx de moins, comme dans lancerGroupe)
+function compoGroupe(unites) {
+  const parts = Object.entries(unites).map(([t, n]) => [t, renforts(n) - (t === 'soldat' && campagneRenforcee('rouge') ? 1 : 0)]).filter(([, n]) => n > 0), total = parts.reduce((s, [, n]) => s + n, 0);
+  return `${total} ${total > 1 ? 'animaux' : 'animal'} (${parts.map(([t, n]) => `${n} ${(n > 1 ? CONFIG.unites[t].pluriel : CONFIG.unites[t].nom).toLowerCase()}`).join(', ')})`;
+}
 // Composition d'une vague (mission 2) : « 9 animaux (5 lynx, 2 porcs-épics, 2 ours) », avec les vrais nombres de la partie
 function compoVague2(v) {
   const m = etat.mission, t0 = m.temps; m.temps = Math.max(t0, tVague(v.t)); // les effectifs dépendent du moment où la vague arrive
@@ -333,6 +338,8 @@ const RECIT_4 = [
   { x: 1900, y: 1000, rayon: 320, texte: 'Elle a juré de se venger. Je n’ai jamais voulu croire que les ronces venaient d’elle…' },
   { x: 2300, y: 820,  rayon: 420, texte: 'La Pierre-Levée. Ici se tenaient les conseils des clans. Prépare-toi : quelqu’un la garde.' }
 ];
+// 23/12/2026 : annonce de la prochaine embuscade, avec le nombre d'animaux
+const prochaineEmbuscade4 = () => { const i = EMBUSCADES_4.findIndex((_, k) => !etat.mission.embuscades.includes(k)); return i < 0 ? 'Plus d’embuscade sur la route.' : `Prochaine embuscade (${etat.mission.embuscades.length + 1} / ${EMBUSCADES_4.length}) : ${compoGroupe(EMBUSCADES_4[i].unites)}.`; };
 const herosVivant = () => trouver(etat.mission.heros);
 const distHeros = p => { const h = herosVivant(); return h ? Math.hypot(h.x - p.x, h.y - p.y) : Infinity; };
 // 21/12/2026 : un CONVOI de blessés du Lac suit Pique-Fesses (lentement). S'ils arrivent vivants à la Pierre-Levée, ils deviennent soigneurs.
@@ -362,21 +369,22 @@ const MISSION_4 = {
     majConvoi4(m, dt);
     EMBUSCADES_4.forEach((E, i) => {
       if (m.embuscades.includes(i) || distHeros(E) > E.rayon) return;
+      const compo = compoGroupe(E.unites);
       m.embuscades.push(i); lancerGroupe(E.unites, E.depuisX, E.depuisY);
-      son('cor'); signaler('Embuscade ! Protège Pique-Fesses !');
+      son('cor'); signaler(`Embuscade ${m.embuscades.length} / ${EMBUSCADES_4.length} : ${compo} ! Protège Pique-Fesses !`);
     });
     RECIT_4.forEach((R, i) => { if (!m.recit.includes(i) && distHeros(R) < R.rayon) { m.recit.push(i); dire('Pique-Fesses', R.texte); } });
   },
   etapes: [
     { texte: 'Mène Pique-Fesses et le convoi jusqu’au Gué des Saules', progres: () => `à ${Math.round(distHeros(POINTS_4.gue) / 10)} pas · convoi ${convoi4().length} / 4`,
-      aide: 'Sélectionne Pique-Fesses (le vieux hérisson, son nom est au-dessus de sa tête) et ta troupe, puis clic droit vers le cercle doré. Garde-le entouré.',
+      aide: () => `${prochaineEmbuscade4()} Sélectionne Pique-Fesses (le vieux hérisson, son nom est au-dessus de sa tête) et ta troupe, puis clic droit vers le cercle doré. Garde-le entouré.`,
       fini: () => distHeros(POINTS_4.gue) < 140 },
     { texte: 'Mène Pique-Fesses et le convoi jusqu’à la Pierre-Levée', progres: () => `à ${Math.round(distHeros(POINTS_4.pierre) / 10)} pas · convoi ${convoi4().length} / 4`,
-      aide: 'Le cercle doré marque la Pierre-Levée. Préserve ta troupe : envoie des renforts depuis le camp si besoin.',
+      aide: () => `${prochaineEmbuscade4()} Le cercle doré marque la Pierre-Levée. Préserve ta troupe : envoie des renforts depuis le camp si besoin.`,
       fini: () => distHeros(POINTS_4.pierre) < 200 },
     { texte: 'Fais tomber le Glouton Boulimique (il sera libéré)', progres: () => pvBoss(etat.mission.boss),
       aide: 'Il fonce sur toi avec sa garde. Les ours encaissent ; à 0 PV, il ne meurt pas : le sortilège se brise. Protège toujours Pique-Fesses.',
-      debut: () => { for (const u of etat.unites) if (u.camp === 'rouge') u.vague = true; signaler('Le Glouton Boulimique et sa garde passent à l’attaque !'); son('cor'); },
+      debut: () => { for (const u of etat.unites) if (u.camp === 'rouge') u.vague = true; { const n = etat.unites.filter(u => u.camp === 'rouge' && !u.chef && u.pv > 0).length; signaler(`Le Glouton Boulimique${n ? ` et sa garde (${n} ${n > 1 ? 'animaux' : 'animal'}) passent` : ' passe'} à l’attaque !`); }; son('cor'); },
       fini: () => !bossVivant(etat.mission.boss) }
   ]
 };

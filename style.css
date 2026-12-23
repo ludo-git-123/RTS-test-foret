@@ -166,6 +166,7 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 #parole b{display:block;font:700 14px "Cinzel",serif;color:var(--or);letter-spacing:.03em}
 #parole p{margin:2px 0 0;color:var(--ink);font-size:15px;line-height:1.35}
 #ia.objectif{color:var(--or)}
+#nom-mission{margin-top:3px;font-size:13px;color:var(--ink)}
 #aide-objectif{color:var(--muted);font-size:14px}
 
 .prod button.verrou{filter:grayscale(1);opacity:.5;cursor:not-allowed}

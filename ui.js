@@ -345,6 +345,7 @@ function majInterface(dt) {
   }
   const ia = etat.ia, enVague = etat.unites.some(u => u.camp === 'rouge' && u.vague);
   const E = etat.mission && mission() && mission().etapes[etat.mission.etape];
+  { const M = mission(), t = M ? `Mission ${M.numero} · ${M.titre}` : '', nm = $('nom-mission'); if (nm.textContent !== t) { nm.textContent = t; nm.hidden = !t; } } // nom de la mission, en petit en haut à gauche
   $('ia').classList.toggle('objectif', !!E);
   if (E) { // campagne : objectif en cours
     $('ia').textContent = `Objectif ${etat.mission.etape + 1}/${mission().etapes.length} : ${E.texte}${E.progres ? ' (' + E.progres() + ')' : ''}${etat.augment ? ' · ' + CONFIG.augments[etat.augment].icone + ' ' + CONFIG.augments[etat.augment].nom : ''}`;
