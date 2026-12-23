@@ -81,7 +81,7 @@ const MISSION_1 = {
 function preparerMission1() {
   etat.mission = { numero: 1, etape: 0, demarre: false, ronces0: 0 };
   etat.cristaux = { bleu: 175, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
   etat.batiments.push(creerBatiment('rouge', 'caserne', 2820, 330)); // l'avant-poste ensorcelé : sans tour ni économie
   construireGrille();
   for (const [x, y] of [[760, 1430], [815, 1490], [770, 1550]]) poserRonce(x, y); // trois buissons de ronces à couper près du bastion
@@ -149,7 +149,7 @@ const MISSION_2 = {
 function preparerMission2() {
   etat.mission = { numero: 2, etape: 0, demarre: false, temps: 0, vague: 0, chef: null, prochaineRonce: 45, evt: 0 };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580));
   construireGrille();
   departLac(6);
   for (const [t, x, y] of [['soldat', 600, 1480], ['soldat', 640, 1480], ['tireur', 620, 1440]]) etat.unites.push(creerUnite('bleu', t, x, y));
@@ -176,6 +176,7 @@ function compoVague2(v) {
 }
 function lancerVague2(v) {
   const liste = Object.entries(v.unites).flatMap(([t, n]) => Array(renforts(n)).fill(t));
+  { const i = liste.indexOf('soldat'); if (i >= 0) liste.splice(i, 1); } // 23/12/2026 : un soldat de moins dans chaque vague des Ronces (mission 2 et +)
   if (v.chef) liste.unshift('chef');
   liste.forEach((t, i) => {
     const col = i % 5, rang = Math.floor(i / 5);
@@ -268,7 +269,7 @@ const MISSION_3 = {
       p.eveille = true; m.alarmes++;
       for (const g of gardes) { g.passif = false; g.vague = true; }
       const G = VAGUES_3.groupes[Math.min(m.alarmes - 1, VAGUES_3.groupes.length - 1)];
-      lancerGroupe(G, MERE_3.x - 40, MERE_3.y + 150);
+      lancerGroupe(G, MERE_3.x - 40, MERE_3.y + 150, true, { tireur: 1 }); // 23/12/2026 : un tireur de moins par vague
       son('cor'); signaler(m.alarmes === 1 ? 'Alerte ! Les sentinelles t’ont vu : des renforts partent de la clairière.' : 'Un autre poste a donné l’alerte !', true);
     }
     const mere = trouver(m.mere);
@@ -278,7 +279,7 @@ const MISSION_3 = {
     if (m.prochaine === Infinity && (m.alarmes > 0 || racinesVivantes() < 3)) m.prochaine = m.temps + 30; // la Mère-Ronce ne réagit qu'une fois l'alerte donnée
     if (m.temps >= m.prochaine) {                                 // la Mère-Ronce fait naître des ensorcelés
       const G = VAGUES_3.groupes;
-      lancerGroupe(troupe(G, m.vague), MERE_3.x - 40, MERE_3.y + 150);
+      lancerGroupe(troupe(G, m.vague), MERE_3.x - 40, MERE_3.y + 150, true, { tireur: 1 }); // 23/12/2026 : un tireur de moins par vague
       m.vague++; m.prochaine += tVague(VAGUES_3.intervalle * 1.3);
       son('cor'); signaler('La Mère-Ronce fait naître des ensorcelés !');
     }
@@ -298,7 +299,8 @@ const MISSION_3 = {
 function preparerMission3() {
   etat.mission = { numero: 3, etape: 0, demarre: false, temps: 0, vague: 0, prochaine: Infinity, alarmes: 0, silences: 0, mere: null, racines: [], postes: [] };
   etat.cristaux = { bleu: 0, rouge: 0 }; // aucun bois : on ne construit pas dans cette mission
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700)); // le bastion reste là-bas (le héros y revient s'il tombe)
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700)); // le bastion reste là-bas (le héros y revient s'il tombe)
+  etat.batiments.push(creerBatiment('bleu', 'tour', 450, 1600), creerBatiment('bleu', 'tour', 450, 1800), creerBatiment('bleu', 'tour', 300, 1800)); // 3 tours de guet près du bastion (23/12/2026)
   construireGrille();
   for (const y of MUR_3.ys) poserRonce(MUR_3.x, y);
   construireGrille();
@@ -381,7 +383,7 @@ const MISSION_4 = {
 function preparerMission4() {
   etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], recit: [], heros: null, boss: null, convoi: [] };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
   construireGrille();
   departLac(5);
   for (const [t, x, y] of [['soldat', 560, 1500], ['soldat', 600, 1500], ['tireur', 560, 1450], ['tireur', 610, 1450], ['tank', 720, 1450]]) etat.unites.push(creerUnite('bleu', t, x, y));
@@ -445,7 +447,7 @@ const MISSION_5 = {
 function preparerMission5() {
   etat.mission = { numero: 5, etape: 0, demarre: false, temps: 0, vague: 0, prochaine: tVague(VAGUES_5.premiere), boss: null };
   etat.cristaux = { bleu: 225, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580), creerBatiment('bleu', 'forge', 500, 1560));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580), creerBatiment('bleu', 'forge', 500, 1560));
   construireGrille();
   departLac(6);
   for (const [t, x, y] of [['soldat', 640, 1440], ['soldat', 680, 1440], ['tireur', 640, 1400], ['tireur', 690, 1400], ['tank', 800, 1400]]) etat.unites.push(creerUnite('bleu', t, x, y));
@@ -459,7 +461,7 @@ function preparerMission5() {
 // =====================================================================
 const COEURS_6 = [{ x: 1380, y: 340 }, { x: 2020, y: 340 }, { x: 1700, y: 600 }]; // un peu plus loin du bord après le recadrage (21/12/2026)
 const REPAIRE_6 = { x: 1700, y: 340 };
-const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, soin: 14 /* PV par seconde et par cœur */, tp: 24 /* s entre deux disparitions */ };
+const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, soin: 14 /* PV par seconde et par cœur */, tp: 24 /* s entre deux disparitions */, retraitSoldats: { 3: 2, 5: 1, 6: 2 } /* soldats en moins : vague 3 (−2), vague 5 (−1), vague 6 (−2) */, apresVague: 7, apresTroupe: { soldat: 4, tireur: 4, tank: 2, ratel: 3 } /* à partir de la vague 7 : 3 soldats, et le reste comme à la vague 6 (sans croissance) */ };
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 const MISSION_6 = {
   numero: 6, carte: 'citadelle', preparer: () => preparerMission6(),
@@ -490,7 +492,10 @@ const MISSION_6 = {
       }
     }
     if (m.temps >= m.prochaine && e) { // sorties des ensorcelés
-      lancerGroupe(m.sorties ? troupe([CF_6.groupe], m.sorties) : CF_6.premiereTroupe, CF_6.sortie.x, CF_6.sortie.y); m.sorties = (m.sorties || 0) + 1;
+      const retrait = CF_6.retraitSoldats[(m.sorties || 0) + 1]; // soldats en moins dans certaines vagues (numéro de la vague)
+      const vague = (m.sorties || 0) + 1; // numéro de cette vague
+      const compo = vague === 1 ? CF_6.premiereTroupe : vague >= CF_6.apresVague ? CF_6.apresTroupe : troupe([CF_6.groupe], m.sorties); // à partir de la vague 7 : composition fixe (pas de croissance)
+      lancerGroupe(compo, CF_6.sortie.x, CF_6.sortie.y, true, retrait ? { soldat: retrait } : null); m.sorties = (m.sorties || 0) + 1;
       m.prochaine += tVague(CF_6.intervalle); son('cor'); signaler('Une troupe d’ensorcelés sort des ronces !');
     }
   },
@@ -507,8 +512,8 @@ const MISSION_6 = {
 function preparerMission6() {
   etat.mission = { numero: 6, etape: 0, demarre: false, temps: 0, prochaine: tVague(CF_6.premiere), tpDans: CF_6.tp, coeurs: [], boss: null };
   etat.cristaux = { bleu: 400, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 300, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'usine', 760, 1700),
-    creerBatiment('bleu', 'habitat', 660, 1560), creerBatiment('bleu', 'habitat', 300, 1805), creerBatiment('bleu', 'forge', 500, 1560));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'usine', 760, 1700),
+    creerBatiment('bleu', 'habitat', 660, 1560), creerBatiment('bleu', 'habitat', 370, 1805), creerBatiment('bleu', 'forge', 500, 1560));
   construireGrille();
   departLac(6);
   for (const [t, x, y] of [['soldat', 640, 1420], ['soldat', 680, 1420], ['tireur', 640, 1380], ['tireur', 690, 1380], ['tireur', 740, 1380]]) etat.unites.push(creerUnite('bleu', t, x, y));

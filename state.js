@@ -174,7 +174,7 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
   else {
     const pos = { bleu: (x, y) => ({ x, y }), rouge: miroir };
     for (const camp of ['bleu', 'rouge']) {
-      const q = pos[camp](300, 1700), c = pos[camp](560, 1760);
+      const q = pos[camp](370, 1700), c = pos[camp](560, 1760);
       etat.batiments.push(creerBatiment(camp, 'qg', q.x, q.y), creerBatiment(camp, 'caserne', c.x, c.y));
     }
     construireGrille();
@@ -211,7 +211,7 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
   }
   if (mode.type === 'escarmouche' && mode.coop && CONFIG.coop.escarmouche.ordis >= 2) { // deuxième clan des Ronces, en bas à droite, avec son propre ordi et son bois (coop, et cartes à deux ennemis même en solo)
     for (const e of [...etat.unites, ...etat.batiments]) if (e.camp === 'rouge') e.f = 1;
-    etat.batiments.push(Object.assign(creerBatiment('rouge', 'qg', 2900, 1640), { f: 2 }), Object.assign(creerBatiment('rouge', 'caserne', 2640, 1760), { f: 2 }));
+    etat.batiments.push(Object.assign(creerBatiment('rouge', 'qg', 2830, 1640), { f: 2 }), Object.assign(creerBatiment('rouge', 'caserne', 2640, 1760), { f: 2 }));
     if (!CARTES[etat.carte].deuxOrdis) for (const [x, y, q] of [[2960, 1400, 1200], [2840, 1420, 1200]]) etat.noeuds.push(creerNoeud(x, y, q)); // (les cartes à deux ennemis ont déjà ces bosquets)
     construireGrille();
     for (let i = 0; i < 4; i++) { const u = creerUnite('rouge', 'ouvrier', 2780 + i * 45, 1520); u.f = 2; etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }

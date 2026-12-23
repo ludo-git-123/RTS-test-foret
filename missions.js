@@ -13,8 +13,10 @@ function creerBoss(camp, cle, x, y) {
   return u;
 }
 // Fait apparaître un groupe en rangs de 5 autour de (x, y). unites : { soldat: 3, tireur: 2 }
-function lancerGroupe(unites, x, y, vague = true) {
+function lancerGroupe(unites, x, y, vague = true, retirer = null) { // retirer : { soldat: 2 } = animaux de ce type à enlever du groupe (après renforts)
   const liste = Object.entries(unites).flatMap(([t, n]) => Array(renforts(n)).fill(t)), ids = [];
+  const enlever = { ...(retirer || {}) }; if (campagneRenforcee('rouge')) enlever.soldat = (enlever.soldat || 0) + 1; // 23/12/2026 : un soldat de moins dans chaque groupe des Ronces, missions 2 et +
+  if (enlever) for (const [t, k] of Object.entries(enlever)) for (let j = 0; j < k; j++) { const i = liste.indexOf(t); if (i >= 0) liste.splice(i, 1); }
   liste.forEach((t, i) => {
     const col = i % 5, rang = Math.floor(i / 5);
     const u = creerUnite('rouge', t, clamp(x + (col - 2) * 42, BX0 + 30, BX1 - 30), clamp(y + rang * 42, BY0 + 30, BY1 - 30));
@@ -58,7 +60,7 @@ function phaseBoss(u) {
 function placerTresors() {
   const T = CONFIG.tresors, liste = [...Array(T.coffres).fill('coffre'), ...Array(T.ruches).fill('ruche'), ...Array(T.runes).fill('rune')];
   let g = 777 + (etat.mode.mission || 0) * 131 + Math.floor(Math.random() * 1000); const h = () => (g = (g * 16807) % 2147483647) / 2147483647;
-  const qg = etat.batiments.find(b => b.camp === 'bleu' && b.type === 'qg') || { x: 300, y: 1700 };
+  const qg = etat.batiments.find(b => b.camp === 'bleu' && b.type === 'qg') || { x: 370, y: 1700 };
   etat.tresors = [];
   for (const type of liste) for (let essai = 0; essai < 300; essai++) {
     const x = BX0 + 80 + h() * (BX1 - BX0 - 160), y = BY0 + 80 + h() * (BY1 - BY0 - 160);
