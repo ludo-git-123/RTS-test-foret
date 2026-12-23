@@ -898,9 +898,6 @@ for (const [cle, C] of Object.entries(CARTES)) {
   }
   C.boisPerdu = Math.round((1 - bois(C.gisements) / (bois(avant) || 1)) * 100); // pour les tests
 }
-// Décors retirés près des bastions décalés (23/12/2026) : rochers et étangs trop proches du bastion (x, y d'origine)
-const DECORS_RETIRES = { lac: [[2800, 300], [400, 450], [2700, 1600]], citadelle: [[400, 400]], marais: [[2890, 1050], [2700, 1640]], coeur: [[2890, 1700]] };
-for (const [cle, pts] of Object.entries(DECORS_RETIRES)) CARTES[cle].obstacles = CARTES[cle].obstacles.filter(o => !pts.some(([x, y]) => o.x === x && o.y === y));
 // Bosquets collés aux bastions ou aux camps de départ (bases décalées le 23/12/2026) : poussés, par paires symétriques, à la place libre la plus proche
 for (const C of Object.values(CARTES)) {
   if (!C.escarmouche) continue;
