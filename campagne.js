@@ -300,7 +300,7 @@ function preparerMission3() {
   etat.mission = { numero: 3, etape: 0, demarre: false, temps: 0, vague: 0, prochaine: Infinity, alarmes: 0, silences: 0, mere: null, racines: [], postes: [] };
   etat.cristaux = { bleu: 0, rouge: 0 }; // aucun bois : on ne construit pas dans cette mission
   etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700)); // le bastion reste là-bas (le héros y revient s'il tombe)
-  etat.batiments.push(creerBatiment('bleu', 'tour', 275, 1700), creerBatiment('bleu', 'tour', 266, 1640), creerBatiment('bleu', 'tour', 331, 1555), creerBatiment('bleu', 'tour', 370, 1605)); // 4 tours de guet côté nord-ouest du bastion (23/12/2026)
+  etat.batiments.push(creerBatiment('bleu', 'tour', 430, 1545), creerBatiment('bleu', 'tour', 420, 1600), creerBatiment('bleu', 'tour', 470, 1640), creerBatiment('bleu', 'tour', 480, 1700)); // 4 tours de guet côté nord-est du bastion (23/12/2026)
   construireGrille();
   for (const y of MUR_3.ys) poserRonce(MUR_3.x, y);
   construireGrille();
