@@ -304,12 +304,18 @@ function statsTypeUnite(T, bonus = 0) { // bonus : dégâts gagnés à la Forge
   return carte('Dégâts', bonus ? `${d} <small style="color:var(--or)">(+${bonus})</small>` : d) + carte('Cadence', fmt(T.cadence) + ' s') + carte('DPS', fmt((d / T.cadence).toFixed(1)))
     + carte('Portée', T.portee) + carte('Vitesse', T.vitesse) + carte('Vision', T.vision) + (T.cout ? carte('Coût', prix(T.cout)) : '');
 }
+function statsHeros(u) { // l'écureuil : ses vraies valeurs dans cette mission (points, augmentation, Forge, Rage), avec le bonus en or
+  const T = CONFIG.unites.heros, f1 = v => fmt(+v.toFixed(1)), plus = v => v > .04 ? ` <small style="color:var(--or)">(+${f1(v)})</small>` : '';
+  const d = (T.degats + bonusDegats(u.camp, u.type)) * (u.kDeg || 1), cad = T.cadence * (u.rage > 0 ? CONFIG.heros.rage.cadence : 1), po = T.portee + (u.bonusPortee || 0);
+  return carte('Dégâts', f1(d) + plus(d - T.degats)) + carte('Cadence', fmt(cad) + ' s') + carte('DPS', f1(d / cad)) + carte('Portée', po + plus(po - T.portee))
+    + carte('Regen', f1((u.regen ?? CONFIG.heros.regen) * 100) + ' %/s') + carte('Vitesse', T.vitesse) + carte('Vision', T.vision);
+}
 function ficheUnite(u, ennemi) {
   const T = CONFIG.unites[u.type], titre = titreVeteran(u);
   const nom = u.chef ? `${bossDe(u).nom}, ${bossDe(u).titre}` : `${u.nom ? u.nom + ' · ' : ''}${T.nom}`;
   return `<div class="titre${ennemi ? ' ennemi' : ''}"><div>${img((u.skin ? 'sk-' + u.skin + '-' : '') + (ennemi ? 'r-' : '') + u.type)}${ennemi ? 'Ennemi · ' : ''}${nom}</div><span>${etatUnite(u)}</span></div>
     <div class="astuce">${u.chef ? bossDe(u).desc : T.role}${titre ? ` · <b style="color:var(--or)">${titre}</b>` : ''}</div>${barreVieHTML(u.pv, pvMax(u))}
-    <dl class="stats">${carte('PV', `${Math.ceil(u.pv)} / ${pvMax(u)}`)}${carte('Abattus', u.victimes || 0)}${statsTypeUnite(T, bonusDegats(u.camp, u.type))}</dl>`;
+    <dl class="stats">${carte('PV', `${Math.ceil(u.pv)} / ${pvMax(u)}`)}${carte('Abattus', u.victimes || 0)}${u.type === 'heros' ? statsHeros(u) : statsTypeUnite(T, bonusDegats(u.camp, u.type))}</dl>`;
 }
 function ficheBatiment(b, ennemi) {
   const T = CONFIG.batiments[b.type];
