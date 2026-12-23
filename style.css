@@ -272,7 +272,7 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 .guide-fleche b{font:700 14px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.85);border:1px solid #ffd24a;border-radius:99px;padding:3px 10px;white-space:nowrap;order:-1}
 .guide-fleche.bord i{animation:none}
 @keyframes guideSaut{50%{transform:translateY(10px)}}
-#guide-msg{position:absolute;left:50%;top:110px;transform:translateX(-50%);font:700 16px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.88);border:2px solid #ffd24a;border-radius:12px;padding:8px 14px;animation:pretPouvoir 1.3s ease-in-out infinite}
+#guide-msg{position:absolute;left:50%;top:110px;transform:translateX(-50%);font:700 16px system-ui,sans-serif;color:#fff;background:rgba(20,16,8,.88);border:2px solid #ffd24a;border-radius:12px;padding:8px 14px}
 .guide-bouton{outline:3px solid #ffd24a!important;outline-offset:2px;animation:guideBouton 1s ease-in-out infinite}
 @keyframes guideBouton{50%{box-shadow:0 0 22px 6px #ffd24a;transform:scale(1.07)}}
 
