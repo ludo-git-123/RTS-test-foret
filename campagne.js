@@ -99,8 +99,8 @@ const VAGUES_2 = [
   { t: 150, cote: 'est',  unites: { soldat: 3, tireur: 2 } },
   { t: 210, cote: 'nord', unites: { soldat: 4, tireur: 3 } },
   { t: 270, cote: 'est',  unites: { soldat: 3, tank: 2 } },
-  { t: 335, cote: 'nord', unites: { soldat: 4, tireur: 2, tank: 2 } }, // 21/12 : 11 → 9 animaux en jeu (5 lynx, 2 porcs-épics, 2 ours)
-  { t: 400, cote: 'est',  unites: { soldat: 4, tireur: 3, tank: 2 } }, // 21/12 : 13 → 11 animaux en jeu (5 lynx, 4 porcs-épics, 2 ours)
+  { t: 335, cote: 'nord', unites: { soldat: 2.5, tireur: 2, tank: 2 } }, // 23/12 : 7 animaux en jeu (3 lynx, 2 porcs-épics, 2 ours) ; 2,5 car le jeu arrondit après les multiplicateurs
+  { t: 400, cote: 'est',  unites: { soldat: 2.5, tireur: 3, tank: 2 } }, // 23/12 : 9 animaux en jeu (3 lynx, 4 porcs-épics, 2 ours)
   { t: 470, cote: 'nord', unites: { soldat: 3, tireur: 3, tank: 1 }, chef: true }
 ];
 // 21/12/2026 : chaque vague arrive 25 % plus vite que la précédente (l'écart entre deux vagues est multiplié par ACCELERATION_2 à chaque fois, au minimum 12 s)
