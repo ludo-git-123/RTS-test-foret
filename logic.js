@@ -180,7 +180,7 @@ function mettreAJour(dt) {
     etat.flaques = etat.flaques.filter(f => f.t > 0);
   }
   // Boss libérés : à 0 PV, un boss « libre » n'est pas tué, il se réveille et passe du côté du Lac
-  for (const u of us) if (u.pv <= 0 && u.chef && u.camp === 'rouge' && bossDe(u).libre) libererBoss(u);
+  for (const u of us) if (u.pv <= 0 && u.chef && u.camp === 'rouge' && bossDe(u).libre && !renaitreMamie(u)) libererBoss(u);
   for (const u of us) if (u.chef && u.camp === 'rouge' && !u.phase2 && u.pv > 0 && u.pv < pvMax(u) * 0.5 && PHASES_BOSS[u.chef]) phaseBoss(u); // boss à mi-vie : 2e phase
   // Destructions
   augmentMort(us); // noisettes (Garde-manger) et Seconde chance

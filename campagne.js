@@ -462,11 +462,25 @@ const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireu
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 // 23/12/2026 : Mamie Venin ne se téléporte plus. À la moitié de sa vie, elle appelle 5 ensorcelés et s'enfuit vers le cœur vivant le plus proche,
 // où elle regagne FUITE_6.soin de sa vie par seconde. Cœur détruit : elle file vers le suivant. Plus de cœur : plus de soin. Guérie : elle revient se battre.
-const FUITE_6 = { seuil: .5, soin: .02, vitesse: 2, distance: 75, portee: 130, defense: 330 /* elle ne s'éloigne pas plus du cœur qu'elle défend */, appel: ['soldat', 'soldat', 'tireur', 'tireur', 'tank'] };
+const FUITE_6 = { renaissance: .3 /* part de sa vie quand elle renaît */, seuil: .5, soin: .02, vitesse: 2, distance: 75, portee: 130, defense: 330 /* elle ne s'éloigne pas plus du cœur qu'elle défend */, appel: ['soldat', 'soldat', 'tireur', 'tireur', 'tank'] };
+function allerSeSoigner(e, c) { e.fuite = c.id; e.auCoeur = false; e.coeurPv = c.pv; e.defend = 0; if (e.kVitAvant == null) e.kVitAvant = e.kVit || 1; e.kVit = Math.max(FUITE_6.vitesse, e.kVitAvant); e.chemin = []; e.ordres = []; }
+// Tuée alors qu'il reste des cœurs : elle n'est pas libérée, elle renaît au 2e cœur le plus proche (au dernier s'il n'en reste qu'un) et s'y soigne. Renvoie true si elle renaît (logic.js)
+function renaitreMamie(e) {
+  const m = etat.mission; if (e.chef !== 'ecailleNoire' || !m || m.numero !== 6) return false;
+  const l = m.coeurs.map(trouver).filter(c => c && c.pv > 0).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)), c = l[1] || l[0];
+  if (!c) return false;
+  const pouf = () => effets.push({ type: 'pouf', x: e.x, y: e.y, r: 40, couleur: '#2a2230', t: .8, max: .8 });
+  pouf(); for (const u of etat.unites) if (u.poursuite === e.id) { u.poursuite = null; u.chemin = []; }
+  e.x = c.x; e.y = c.y + FUITE_6.distance; e.pv = Math.round(e.pvMax * FUITE_6.renaissance); e.poison = 0; e.poursuite = null; e.traverse = false; pouf();
+  allerSeSoigner(e, c); e.auCoeur = true;
+  signaler(`Mamie Venin renaît auprès d’un autre cœur de ronces ! Détruis ${l.length > 1 ? `les ${l.length} cœurs restants` : 'le dernier cœur'} pour la vaincre.`, true); son('rugit', e.x, e.y);
+  return true;
+}
 function majFuiteMamie(m, e, dt) {
+  if (e.camp !== 'rouge') { if (e.fuite || e.traverse) { e.fuite = null; e.traverse = false; e.deplacement = false; e.kVit = 1; } return; } // vaincue et libérée : c'est fini
   if (e.pv <= 0) return;
   const coeur = () => m.coeurs.map(trouver).filter(Boolean).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
-  const partir = c => { e.fuite = c.id; e.auCoeur = false; e.coeurPv = c.pv; e.defend = 0; if (e.kVitAvant == null) e.kVitAvant = e.kVit || 1; e.kVit = Math.max(FUITE_6.vitesse, e.kVitAvant); e.chemin = []; e.ordres = []; };
+  const partir = c => allerSeSoigner(e, c);
   const finir = () => { e.fuite = null; e.traverse = false; e.deplacement = false; e.chemin = []; if (e.kVitAvant != null) e.kVit = e.kVitAvant; e.kVitAvant = null; };
   if (!e.fuite) {
     if (e.pv >= e.pvMax * FUITE_6.seuil || !e.phase2) return; // phase2 : le cri de la mi-vie (missions.js) passe d'abord
@@ -529,7 +543,7 @@ const MISSION_6 = {
   },
   etapes: [
     { texte: 'Brise les 3 cœurs de ronces', progres: () => `${3 - coeursVivants()} / 3`,
-      aide: () => `À la moitié de sa vie, Mamie Venin s’enfuit se soigner auprès d’un cœur : sans cœur, plus de soin. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Miel-de-Guerre, le Glouton Boulimique et Pique-Fesses se battent avec toi : sélectionne-les comme tes autres animaux.`,
+      aide: () => `À la moitié de sa vie, Mamie Venin s’enfuit se soigner auprès d’un cœur : sans cœur, plus de soin. Tant qu’il en reste un, elle renaît quand on la tue. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Miel-de-Guerre, le Glouton Boulimique et Pique-Fesses se battent avec toi : sélectionne-les comme tes autres animaux.`,
       fini: () => coeursVivants() === 0 },
     { texte: 'Affronte Mamie Venin (elle sera libérée)', progres: () => pvBoss(etat.mission.boss),
       aide: 'Sa morsure empoisonne. Sans cœur de ronces, elle ne peut plus se soigner : concentre les coups sur elle. À la moitié de sa vie, elle appelle 5 ensorcelés. À 0 PV, elle ne meurt pas : elle lève la malédiction.',
