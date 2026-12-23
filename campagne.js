@@ -158,12 +158,12 @@ const CASTORS_2 = { x: 2350, y: 1180, t: 175 }; // le bosquet de l'est où des c
 function majCastors2(m) {
   if (m.evt === 0 && m.temps >= CASTORS_2.t) { // l'appel à l'aide
     m.evt = 1; m.castors = []; m.agresseurs = lancerGroupe({ soldat: 2, tireur: 1 }, CASTORS_2.x + 170, CASTORS_2.y, true);
-    for (let i = 0; i < 4; i++) { const c = creerUnite('bleu', 'ouvrier', CASTORS_2.x - 40 + i * 28, CASTORS_2.y + (i % 2) * 24); etat.unites.push(c); m.castors.push(c.id); }
+    for (let i = 0; i < 4; i++) { const c = creerUnite('bleu', 'ouvrier', CASTORS_2.x - 40 + i * 28, CASTORS_2.y + (i % 2) * 24); c.attente = true; etat.unites.push(c); m.castors.push(c.id); } // attente : pas comptés comme inactifs tant qu'ils sont en danger
     son('cor'); signaler('Des castors du bosquet de l’est sont attaqués ! Envoie des troupes les sauver (cercle doré) — ou garde-les pour défendre le bastion.', true);
   } else if (m.evt === 1) {
     const vivants = m.castors.filter(id => etat.unites.some(u => u.id === id && u.pv > 0)).length, agr = m.agresseurs.filter(id => etat.unites.some(u => u.id === id && u.pv > 0)).length;
     if (vivants === 0) { m.evt = 2; signaler('Les castors de l’est sont perdus…', true); }
-    else if (agr === 0) { m.evt = 2; etat.cristaux.bleu += 150 * vivants; signaler(`${vivants} castor(s) sauvé(s) ! Ils rapportent ${150 * vivants} bois et rejoignent le Lac.`, true); for (const id of m.castors) { const c = etat.unites.find(u => u.id === id); if (c) envoyerRecolter(c, noeudLePlusProche(c.x, c.y)); } }
+    else if (agr === 0) { m.evt = 2; etat.cristaux.bleu += 150 * vivants; signaler(`${vivants} castor(s) sauvé(s) ! Ils rapportent ${150 * vivants} bois et rejoignent le Lac.`, true); for (const id of m.castors) { const c = etat.unites.find(u => u.id === id); if (c) { c.attente = false; envoyerRecolter(c, noeudLePlusProche(c.x, c.y)); } } }
   }
 }
 // « 7 animaux (3 lynx, 4 porcs-épics) » : effectifs réels d'un groupe des Ronces s'il arrivait maintenant (un lynx de moins, comme dans lancerGroupe)

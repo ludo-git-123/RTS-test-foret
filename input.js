@@ -32,7 +32,8 @@ function selectionnerType(type, ajouter) { // tous les animaux de ce type visibl
   if (!ajouter) toutDeselectionner(); else etat.batiments.forEach(b => b.sel = false);
   etat.unites.forEach(u => { if (u.camp === 'bleu' && u.type === type && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1) u.sel = true; });
 }
-const estInactif = u => u.camp === 'bleu' && u.type === 'ouvrier' && !u.tache && !u.chemin.length && u.poursuite == null;
+const estCastor = u => u.type === 'ouvrier' && !u.passif; // les blessés du convoi (mission 4) ne travaillent pas
+const estInactif = u => u.camp === 'bleu' && estCastor(u) && !u.attente && !u.tache && !u.chemin.length && u.poursuite == null;
 function selectionnerArmee() {
   toutDeselectionner();
   etat.unites.forEach(u => u.sel = u.camp === 'bleu' && u.type !== 'ouvrier');
@@ -54,7 +55,7 @@ function envoyerBatir(ouvriers, b) {
 }
 function reprendreChantier(b) { // bouton du panneau : le castor le plus proche (inactif de préférence)
   if (!aMoi(b)) return;
-  const candidats = etat.unites.filter(u => u.camp === b.camp && u.type === 'ouvrier' && !(u.tache && u.tache.bat === b.id));
+  const candidats = etat.unites.filter(u => u.camp === b.camp && estCastor(u) && !(u.tache && u.tache.bat === b.id));
   if (!candidats.length) { signaler("Aucun castor disponible"); return; }
   const inactifs = candidats.filter(estInactif), liste = inactifs.length ? inactifs : candidats;
   liste.sort((a, c) => distanceA(a, b) - distanceA(c, b));
@@ -113,7 +114,7 @@ function commencerPlacement(type) {
 function finirPlacement() { placement = null; curseurActuel = ''; }
 function tenterPlacement(m, garder) {
   const type = placement.type, T = CONFIG.batiments[type];
-  const ouvriers = etat.unites.filter(u => u.sel && u.camp === 'bleu' && u.type === 'ouvrier');
+  const ouvriers = etat.unites.filter(u => u.sel && u.camp === 'bleu' && estCastor(u));
   if (!ouvriers.length) { finirPlacement(); return; }
   if (!emplacementValide(type, m.x, m.y, 'bleu')) { signaler("Impossible de construire ici"); return; }
   if (etat.cristaux.bleu < T.cout) { signaler("Pas assez de bois"); finirPlacement(); return; }
@@ -141,10 +142,11 @@ function executerOrdre(u, o) {
   u.deplacement = o.type === 'aller'; // ordre de déplacement : l'animal y va sans s'arrêter pour frapper
   if (o.type === 'aller') allerA(u, o.x, o.y);
   else if (o.type === 'attaquer') { if (trouver(o.id)) { u.poursuite = o.id; u.repath = 0; } }
-  else if (o.type === 'recolter') { const n = trouverNoeud(o.noeud) || noeudLePlusProche(u.x, u.y, 600); if (n) envoyerRecolter(u, n); }
+  else if (o.type === 'recolter') { const n = trouverNoeud(o.noeud) || noeudLePlusProche(u.x, u.y, 600) || noeudProchain(u); if (n) envoyerRecolter(u, n); }
   else if (o.type === 'batir') {
     const b = etat.batiments.find(v => v.id === o.bat);
     if (b && (!(enCoop() || etat.mode.multi) || !b.j || b.j === (COOP.joueurCmd || COOP.moi)) && (b.enChantier || b.pv < CONFIG.batiments[b.type].pv)) envoyerBatir([u], b);
+    else if (estCastor(u) && !u.ordres.length) envoyerRecolter(u, noeudProchain(u)); // chantier déjà fini : retour à la coupe
   }
 }
 // Occupée par un ordre du joueur ? (couper du bois en boucle ne compte pas)
@@ -197,7 +199,7 @@ function ordreContextuel(m, enFile = false) {
     marqueur = { x: m.x, y: m.y, t: 0.6, attaque: true, sorte: 'epee' }; son('o-epee');
     return;
   }
-  const n = noeudSous(m), ouvriers = sel.filter(u => u.type === 'ouvrier'), autres = sel.filter(u => u.type !== 'ouvrier');
+  const n = noeudSous(m), ouvriers = sel.filter(estCastor), autres = sel.filter(u => !estCastor(u));
   const propreB = batimentSous(m, 'bleu'), propre = propreB && aMoi(propreB) ? propreB : null; // coop : le bâtiment de l'ami n'est pas à nous
   if (propre && ouvriers.length && (propre.enChantier || propre.pv < CONFIG.batiments[propre.type].pv)) {
     ouvriers.forEach(u => donnerOrdre(u, { type: 'batir', bat: propre.id }, enFile)); // reprendre le chantier ou réparer
@@ -338,7 +340,7 @@ function raccourciLettre(k) {
     }
     return;
   }
-  if (etat.unites.some(u => u.sel && u.camp === 'bleu' && u.type === 'ouvrier')) {
+  if (etat.unites.some(u => u.sel && u.camp === 'bleu' && estCastor(u))) {
     const type = CONFIG.constructibles.find(t => CONFIG.batiments[t].touche === k);
     if (type) commencerPlacement(type);
   }
@@ -439,7 +441,7 @@ function actionSous(m) {
   const ennemi = eu && estVisible(eu.x, eu.y) ? eu : batimentSous(m, '!bleu');
   if (ennemi && (ennemi === eu || estExplore(ennemi.x, ennemi.y)) && sel.some(u => u.type !== 'ouvrier' || CONFIG.unites.ouvrier.degats))
     return { sorte: 'epee', x: ennemi.x, y: ennemi.y, r: estBat(ennemi) ? tailleBat(ennemi) : CONFIG.unites[ennemi.type].rayon * (ennemi.chef ? echelleBoss(ennemi) : 1) };
-  if (!sel.some(u => u.type === 'ouvrier')) return null;
+  if (!sel.some(estCastor)) return null;
   const propre = batimentSous(m, 'bleu');
   if (propre && (propre.enChantier || propre.pv < CONFIG.batiments[propre.type].pv)) return { sorte: 'marteau', x: propre.x, y: propre.y, r: tailleBat(propre) };
   const n = noeudSous(m);

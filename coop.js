@@ -189,7 +189,7 @@ function coopCommande(c, j = 2) {
       if (ok) donnerOrdre(u, { type: o.type, x: clamp(+o.x || 0, BX0, BX1), y: clamp(+o.y || 0, BY0, BY1), id: o.id, noeud: o.noeud, bat: o.bat }, !!c.f);
     }
     else if (c.c === 'p' && CONFIG.batiments[c.t] && CONFIG.constructibles.includes(c.t) && isFinite(c.x) && isFinite(c.y) && Array.isArray(c.w)) {
-      const ouvriers = etat.unites.filter(v => c.w.includes(v.id) && v.camp === camp && v.type === 'ouvrier' && mien(v));
+      const ouvriers = etat.unites.filter(v => c.w.includes(v.id) && v.camp === camp && estCastor(v) && mien(v));
       if (ouvriers.length && emplacementValide(c.t, c.x, c.y, camp) && etat.cristaux[camp] >= CONFIG.batiments[c.t].cout) { ouvriers.forEach(v => v.ordres = []); placer(camp, c.t, +c.x, +c.y, ouvriers); }
     }
     else if (c.c === 'pr' && b && CONFIG.unites[c.t]) produire(b, c.t);

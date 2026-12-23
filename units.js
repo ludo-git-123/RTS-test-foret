@@ -87,11 +87,18 @@ function majProduction(b, dt) {
   effets.push({ type: 'echo', x: u.x, y: u.y, r: 28, t: .7, max: .7 }); // écho d'arrivée
   if (b.camp === 'bleu') son('pret');
   etat.unites.push(u);
-  if (type === 'ouvrier') envoyerRecolter(u, (r && r.noeud && trouverNoeud(r.noeud)) || noeudLePlusProche(b.x, b.y, 900));
+  if (type === 'ouvrier') envoyerRecolter(u, (r && r.noeud && trouverNoeud(r.noeud)) || noeudProchain(u));
   else if (r) allerA(u, r.x + (Math.random() - .5) * 60, r.y + (Math.random() - .5) * 60);
 }
 
 // --- Récolte (ouvriers) ---
+// Prochain bosquet d'un castor sans travail : tout près d'abord ; pour le Lac, plus loin s'il n'y a plus rien (avant, il s'arrêtait) — 23/12/2026
+function noeudProchain(u) {
+  const n = noeudLePlusProche(u.x, u.y, 900); if (n || u.camp !== 'bleu' || etat.mode.multi) return n;
+  const loin = noeudLePlusProche(u.x, u.y, 1800);
+  if (loin && !etat.boisLoin) { etat.boisLoin = true; signaler('Plus de bois près du bastion : les castors partent couper plus loin. Protège-les !', true); }
+  return loin;
+}
 function envoyerRecolter(u, n) {
   if (!n) { u.tache = null; return; }
   u.tache = { etat: 'aller', noeud: n.id, t: 0 }; u.poursuite = null;
@@ -108,7 +115,7 @@ function majOuvrier(u, dt) {
     const c = etat.batiments.find(b => b.id === t.bat), T = c && CONFIG.batiments[c.type];
     const fini = !c || (c.enChantier ? false : t.etat === 'construire' || c.pv >= T.pv);
     if (fini) { // travail fini : ordre suivant s'il y en a, sinon retour à la coupe
-      if (u.ordres.length) u.tache = null; else envoyerRecolter(u, noeudLePlusProche(u.x, u.y, 900));
+      if (u.ordres.length) u.tache = null; else envoyerRecolter(u, noeudProchain(u));
       return;
     }
     if (c.enChantier) t.etat = 'construire';
@@ -125,7 +132,7 @@ function majOuvrier(u, dt) {
   }
   if (t.etat === 'aller') {
     let n = trouverNoeud(t.noeud); if (n && n.feu > 0) n = null; // bosquet encore en feu : on va couper ailleurs
-    if (!n) { n = noeudLePlusProche(u.x, u.y, 900); if (!n) { u.tache = null; return; } t.noeud = n.id; allerA(u, n.x, n.y); }
+    if (!n) { n = noeudProchain(u); if (!n) { u.tache = null; return; } t.noeud = n.id; allerA(u, n.x, n.y); }
     const d = Math.hypot(n.x - u.x, n.y - u.y);
     if (d <= CONFIG.noeudRayon + 32 || (!u.chemin.length && d < 90)) { u.chemin = []; t.etat = 'recolte'; t.t = CONFIG.recolte.duree / (1 + sommeForge(u.camp, 'ouvrier', 'coupe')); }
     else if (!u.chemin.length) allerA(u, n.x, n.y);
@@ -150,7 +157,7 @@ function majOuvrier(u, dt) {
       if (bot) bot.bois += gain; else if (u.camp === 'rouge' && u.f === 2 && etat.ia2) etat.bois2 += gain; else etat.cristaux[u.camp] += gain; etat.stats.bois[u.camp] += gain; // coop : chaque ordi a son bois
       if (u.camp === 'bleu') { effets.push({ type: 'texte', texte: '+' + gain, x: u.x, y: u.y - 16, t: 1, max: 1 }); son('toc', u.x, u.y); }
       u.charge = 0; t.etat = 'aller';
-      const n = trouverNoeud(t.noeud) || noeudLePlusProche(u.x, u.y, 900);
+      const n = trouverNoeud(t.noeud) || noeudProchain(u);
       if (n) { t.noeud = n.id; allerA(u, n.x, n.y); } else u.tache = null;
     } else if (!u.chemin.length) allerA(u, dep.x, dep.y);
   }

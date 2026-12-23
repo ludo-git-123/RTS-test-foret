@@ -270,6 +270,7 @@ function barreVieHTML(pv, max) {
 
 // --- Fiches de statistiques ---
 function etatUnite(u) {
+  if (u.type === 'ouvrier' && u.passif) return u.chemin.length ? 'Blessé : suit Pique-Fesses' : 'Blessé : attend Pique-Fesses';
   const t = u.tache;
   if (t) return { aller: 'Part couper du bois', recolte: 'Abat un arbre', retour: `Rapporte ${u.charge} bois`, construire: 'Bâtit', reparer: 'Répare' }[t.etat];
   if (u.ordres && u.ordres.length && !t) return `${trouver(u.poursuite) ? 'Attaque' : u.chemin.length ? 'En mouvement' : 'Au repos'} · ${u.ordres.length} ordre${u.ordres.length > 1 ? 's' : ''} en file`;
@@ -414,7 +415,7 @@ function majInterface(dt) {
           const g = sel.filter(u => u.type === t);
           return `<li><button type="button" data-filtre="${t}" title="Ne garder que les ${CONFIG.unites[t].pluriel}"><span>${img(t)}${pluriel(g.length, t)}</span><span>PV ${Math.ceil(g.reduce((s, u) => s + u.pv, 0))} / ${CONFIG.unites[t].pv * g.length}</span></button></li>`;
         }).join('')}</ul><div class="astuce">Clique sur un type pour ne garder que lui</div>`;
-      if (compte.ouvrier) {
+      if (sel.some(estCastor)) {
         const nom = placement && CONFIG.batiments[placement.type].nom;
         html += boutonsConstruction() + `<div class="astuce">${!placement ? 'Clic droit sur un bosquet : couper du bois'
           : souris.type === 'mouse' ? `Clique pour placer : ${nom} · Maj pour en placer plusieurs · clic droit ou Échap pour annuler`
