@@ -5,6 +5,7 @@
 const nbDe = (camp, type) => etat.unites.filter(u => u.camp === camp && u.type === type).length;
 // --- Outils communs aux missions 3 et 4 : boss et groupes d'ennemis ---
 const bossDe = u => u && u.chef ? CONFIG.boss[u.chef === true ? 'grondebois' : u.chef] : null;
+const echelleBase = u => u.type === 'tank' ? .9 : 1; // 23/12/2026 : ours ordinaires dessinés 10 % plus petits (pas les boss ; forces et collisions inchangées)
 const echelleBoss = u => bossDe(u).echelle * (u.camp === 'bleu' ? CONFIG.campagne.bossAllies.taille : 1); // boss alliés : −30 % de taille
 function creerBoss(camp, cle, x, y) {
   const B = CONFIG.boss[cle], u = creerUnite(camp, B.type, x, y);

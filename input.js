@@ -16,7 +16,7 @@ function uniteSous(m, camp) { // l'animal sous la souris : tout son dessin compt
   let meilleure = null, dMin = Infinity; const k = CONFIG.apparence.tailleAnimaux || 1, marge = 6 / etat.cam.z;
   for (const u of etat.unites) {
     if (!campOk(u.camp, camp) || u.cadavre) continue; // à terre : ni clic ni ordre d'attaque
-    const r = CONFIG.unites[u.type].rayon * k * (u.chef ? echelleBoss(u) : 1), cy = u.y - r * .55 - (CONFIG.unites[u.type].vole ? 26 : RELIEFS.length ? hauteurSol(u.x, u.y) : 0);
+    const r = CONFIG.unites[u.type].rayon * k * (u.chef ? echelleBoss(u) : echelleBase(u)), cy = u.y - r * .55 - (CONFIG.unites[u.type].vole ? 26 : RELIEFS.length ? hauteurSol(u.x, u.y) : 0);
     const dx = (m.x - u.x) / (r * 1.7 + marge), dy = (m.y - cy) / (r * 1.25 + marge), d = dx * dx + dy * dy; // ovale large comme le dessin
     if (d <= 1 && d < dMin) { dMin = d; meilleure = u; }
   }

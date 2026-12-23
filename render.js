@@ -85,7 +85,7 @@ function etiquette(texte, x, y) {
 
 const estAllie = u => u.camp === 'bleu' && (u.f ? true : COOP.actif && COOP.partenaire && u.j && u.j !== COOP.moi); // animal de l'ami (coop) ou d'un bot allié
 function dessinerUnite(u) {
-  const T = CONFIG.unites[u.type], r = T.rayon * (u.chef ? echelleBoss(u) : u.esprit ? 1.9 : u.vipereT > 0 ? 1.6 : 1), s = r / 11, bouge = u.chemin.length > 0;
+  const T = CONFIG.unites[u.type], r = T.rayon * (u.chef ? echelleBoss(u) : u.esprit ? 1.9 : u.vipereT > 0 ? 1.6 : echelleBase(u)), s = r / 11, bouge = u.chemin.length > 0;
   const actif = u.sel || u.id === inspecte;
   if (u.esprit > 0) { // GRAND ESPRIT : halo bleu pâle et volutes de brume qui montent (dessin simple, aucune image)
     const t = etat.temps, ap = Math.min(1, u.esprit / 1.5, (20 - u.esprit) / 1);
