@@ -36,8 +36,7 @@ function constructionIA(rouges, centre) {
   let veut = null, spot = null;
   const P = IA(), nbBases = nb('qg');
   if (population('rouge') + 3 >= popMax('rouge') && popMax('rouge') < limitePop()) veut = 'habitat';
-  else if (P.expansions && nbBases < 1 + P.expansions && etat.temps >= P.expansionTemps + (nbBases - 1) * P.expansionIntervalle
-    && ouvriers.length >= P.ouvriersCible - 2 && (spot = emplacementExpansion(centre))) veut = 'qg'; // nouveau bastion près d'un autre bosquet
+  else if (P.expansions && nbBases < 1 + P.expansions && bonMomentBastion(P, mes, rouges, ouvriers) && (spot = emplacementExpansion(centre))) veut = 'qg'; // nouveau bastion près d'un autre bosquet
   else if (ia.numero >= 2 && !nb('usine')) veut = 'usine';
   else if (etat.temps >= IA().forgeTemps && !nb('forge')) veut = 'forge';
   else if (etat.temps > 120 && nb('tour') < 1) veut = 'tour';
@@ -50,7 +49,20 @@ function constructionIA(rouges, centre) {
   if (!spot) return null;
   const o = plusProcheUnite(spot.x, spot.y, 'rouge', Infinity, v => v.type === 'ouvrier');
   placer('rouge', veut, spot.x, spot.y, [o]);
+  if (veut === 'qg') ia.tBastion = etat.temps;
   return null;
+}
+// Le bot juge s'il est temps de bâtir un nouveau bastion (moyen et dur, tous les formats) — 23/12/2026
+//   jamais si des ennemis menacent ses bâtiments, ni juste après le précédent
+//   manque de bois autour de ses bastions : il s'étend dès qu'il a de quoi se défendre
+//   sinon, seulement s'il est en forme : assez de castors, une armée assez grande, et pas de déroute en cours
+function bonMomentBastion(P, mes, rouges, ouvriers) {
+  const ia = etat.ia, bastions = mes.filter(b => b.type === 'qg'), armee = rouges.filter(u => u.type !== 'ouvrier' && !u.fixe);
+  if (etat.temps < P.expansionTemps * .6 || etat.temps - (ia.tBastion ?? -1e9) < P.expansionIntervalle) return false;
+  if (mes.some(b => plusProcheUnite(b.x, b.y, 'bleu', P.rayonDefense, u => u.type !== 'ouvrier' && u.type !== 'hibou'))) return false;
+  const bois = etat.noeuds.reduce((s, n) => s + (!n.ronce && bastions.some(b => Math.hypot(b.x - n.x, b.y - n.y) < 700) ? n.quantite : 0), 0);
+  if (bois < P.expansionBois * Math.max(1, bastions.length)) return ouvriers.length >= 4 && armee.length >= P.expansionArmee / 2;
+  return etat.temps >= P.expansionTemps && ouvriers.length >= P.ouvriersCible - 2 && armee.length >= P.expansionArmee;
 }
 // Nouveau bastion : près du bosquet libre le plus proche, loin des bastions existants et du clan du Lac
 function emplacementExpansion(centre) {
