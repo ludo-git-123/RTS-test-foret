@@ -111,7 +111,7 @@ function dessinerUnite(u) {
     ctx.strokeStyle = 'rgba(230,70,40,.8)'; ctx.lineWidth = 2.4; ctx.stroke();
   }
   const saut = (CONFIG.unites[u.type].vole ? -26 - Math.sin(etat.temps * 2 + u.id) * 2.5 : bouge ? -Math.abs(Math.sin(u.anim)) * 1.7 * s : 0) - (u.hop > 0 ? Math.sin(Math.min(1, u.hop / .3) * Math.PI) * 5.5 * s : 0);
-  const souffle = bouge ? 1 : 1 + Math.sin(etat.temps * 2.2 + u.id) * .015; // respiration au repos
+  const souffle = bouge || u.cadavre ? 1 : 1 + Math.sin(etat.temps * 2.2 + u.id) * .015; // respiration au repos
   const A = CONFIG.apparence.attaque, rq = u.recul > 0 && u.recul <= .15 ? Math.sin(u.recul / .15 * Math.PI) : 0, rx = rq ? u.reculDir * rq * A.recul : 0;
   let bx = 0, by = 0, tour = 0;
   if (u.saut > 0) { // grand bond depuis le bastion (son ombre l'attend déjà au sol)
@@ -130,6 +130,7 @@ function dessinerUnite(u) {
     fx *= 1 - b * .3;
   }
   ctx.scale(fx * s, s * souffle);
+  if (u.cadavre) { ctx.translate(0, 5); ctx.scale(1, -.55); ctx.globalAlpha = .8; } // à terre : sur le dos, aplatie
   if (u.frappe > 0) { // animation d'attaque : l'image en cache est seulement déplacée / tournée (aucun coût)
     // trois temps : il prend son élan (recule, se ramasse), frappe d'un coup sec, puis revient
     const f = 1 - u.frappe / A.duree, sorte = T.attaque, I = A.impact, lisse = x => x * x * (3 - 2 * x);
@@ -175,6 +176,7 @@ function dessinerUnite(u) {
   }
   ctx.restore();
   if (AL && AL.marque) { const my = u.y - r * 1.9 - (u.pv < pvMax(u) || actif ? 16 : 6) + saut; ctx.fillStyle = AL.couleur; ctx.strokeStyle = 'rgba(20,14,6,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(u.x, my - 4.5); ctx.lineTo(u.x + 3.5, my); ctx.lineTo(u.x, my + 4.5); ctx.lineTo(u.x - 3.5, my); ctx.closePath(); ctx.fill(); ctx.stroke(); } // petit losange : animal de ton ami
+  if (u.cadavre) { etiquette('MAMIE VENIN · À TERRE', u.x, u.y - r * 1.2 - 8); return; }
   if (u.pv < pvMax(u) || actif || u.chef || u.type === 'heros') barreVie(u.x, u.y - r * 1.9 - 8, r * 2.6, u.pv / pvMax(u));
   if (u.chef) etiquette(bossDe(u).nom.toUpperCase(), u.x, u.y - r * 1.9 - 14);
   else if (u.type === 'heros') etiquette(u.nom.toUpperCase(), u.x, u.y - r * 1.9 - 14);

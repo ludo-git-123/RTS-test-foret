@@ -164,7 +164,7 @@ function coopMajHote(dt) {
   if ((COOP.chronoU -= dt) <= 0) {
     COOP.chronoU = 1 / C.frequence;
     coopPaquets('u', etat.unites.map(u => [u.id, TYPES_U.indexOf(u.type), CAMPS.indexOf(u.camp), Math.round(u.x), Math.round(u.y), Math.ceil(u.pv), u.pvMax || 0, u.dir,
-      (u.chemin.length ? 1 : 0) | (u.charge > 0 ? 2 : 0) | (u.rage > 0 ? 4 : 0) | (u.vague ? 8 : 0) | (u.saut > 0 ? 16 : 0) | (u.libere ? 32 : 0) | (u.poison > 0 ? 64 : 0) | (u.bouclier ? 128 : 0), u.j || (u.f ? -u.f : 0), u.cc || 0, u.ct || 0, u.chef || 0, u.rageRecharge > 0 ? Math.ceil(u.rageRecharge) : 0, u.chemin.length ? Math.round(u.chemin[0].x) : -1, u.chemin.length ? Math.round(u.chemin[0].y) : -1]));
+      (u.chemin.length ? 1 : 0) | (u.charge > 0 ? 2 : 0) | (u.rage > 0 ? 4 : 0) | (u.vague ? 8 : 0) | (u.saut > 0 ? 16 : 0) | (u.libere ? 32 : 0) | (u.poison > 0 ? 64 : 0) | (u.bouclier ? 128 : 0) | (u.cadavre ? 256 : 0), u.j || (u.f ? -u.f : 0), u.cc || 0, u.ct || 0, u.chef || 0, u.rageRecharge > 0 ? Math.ceil(u.rageRecharge) : 0, u.chemin.length ? Math.round(u.chemin[0].x) : -1, u.chemin.length ? Math.round(u.chemin[0].y) : -1]));
   }
   if ((COOP.chronoB -= dt) <= 0) {
     COOP.chronoB = 1 / C.frequenceBat;
@@ -241,7 +241,7 @@ function coopAppliquerUnites(d) {
       u.cc = cc;
     }
     if (chef && CONFIG.boss[chef === true ? 'grondebois' : chef]) { u.chef = chef; u.nom = bossDe(u).nom; const B = bossDe(u); for (const k of ['skin', 'fixe', 'passif']) if (B[k]) u[k] = B[k]; }
-    u.libere = !!(fl & 32); u.poison = fl & 64 ? 1 : 0; u.bouclier = !!(fl & 128); // boss libéré, empoisonné, Mère-Ronce protégée
+    u.libere = !!(fl & 32); u.poison = fl & 64 ? 1 : 0; u.bouclier = !!(fl & 128); u.cadavre = !!(fl & 256); // boss libéré, empoisonné, Mère-Ronce protégée
     u.tx = x; u.ty = y; u.age = 0; u.wp = wx >= 0 && (fl & 1) ? { x: wx, y: wy } : null; u.pv = pv; if (pvMax) u.pvMax = pvMax; u.j = j > 0 ? j : undefined; u.f = j < 0 ? -j : undefined;
     u.bouge = !!(fl & 1); u.charge = fl & 2 ? 1 : 0; u.rage = fl & 4 ? 1 : 0; u.vague = !!(fl & 8); u.rageRecharge = rr || 0;
     if (!u.bouge && !(u.frappe > 0)) u.dir = dir; else if (u.bouge) u.dirCible = dir;

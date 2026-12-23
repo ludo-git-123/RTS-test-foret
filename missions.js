@@ -332,7 +332,7 @@ const campOk = (c, camp) => camp.charCodeAt(0) === 33 ? c !== camp.slice(1) && c
 function plusProcheUnite(x, y, camp, max = Infinity, filtre = null) {
   let meilleure = null, dMin = max;
   for (const v of etat.unites) {
-    if (!campOk(v.camp, camp) || v.pv <= 0 || (filtre && !filtre(v))) continue;
+    if (!campOk(v.camp, camp) || v.pv <= 0 || v.cadavre || (filtre && !filtre(v))) continue;
     const d = Math.hypot(v.x - x, v.y - y);
     if (d <= dMin) { dMin = d; meilleure = v; }
   }
