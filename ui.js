@@ -177,7 +177,7 @@ function valeurStat(k, n) { // valeur actuelle, puis le bonus des points : « 69
   const S = CONFIG.campagne.rpg.stats[k], T = CONFIG.unites.heros, bonus = n ? ` <em>+${k === 'portee' ? n * S.par : Math.round(n * S.par * 100) + ' %'}</em>` : '';
   if (k === 'vie') return `${Math.round(T.pv * (1 + n * S.par))} PV${bonus}`;
   if (k === 'force') return `${String(+(T.degats * (1 + n * S.par)).toFixed(1)).replace('.', ',')} dégâts${bonus}`;
-  if (k === 'regen') { const t = v => String(+(v * 100).toFixed(1)).replace('.', ','); return `${t(CONFIG.heros.regen + n * S.par)} % de PV/s${n ? ` <em>+${t(n * S.par)} %</em>` : ''}`; }
+  if (k === 'regen') { const t = v => String(+(v * 100).toFixed(1)).replace('.', ','); return `${t(CONFIG.heros.regen + n * S.par)} % PV/s${n ? ` <em>+${t(n * S.par)} %</em>` : ''}`; }
   return `${T.portee + n * S.par} de portée${bonus}`;
 }
 function ajusterHeros() { // plus de points dépensés que gagnés (ex. réglage changé) : on retire aux stats les plus hautes

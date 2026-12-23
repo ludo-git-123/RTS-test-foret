@@ -150,7 +150,7 @@ const CONFIG = {
       actif: true,
       compensation: 0.3,     // l'armée de départ retirée est rendue en bois (× son prix) — 0.6 → 0.3 le 20/12/2026 (bois de départ −50 %)
       pointsParMission: 1,   // points gagnés par mission réussie (une seule fois par mission)
-      niveauMax: 5,          // niveau max de chaque statistique
+      niveauMax: 6,          // niveau max de chaque statistique
       plafond: true,         // mission N : le ratel utilise au plus (N − 1) × pointsParMission points (rejouer une 1re mission reste un défi)
       stats: {
         vie:      { nom: 'Vie',      texte: '+20 % de PV',                     par: 0.20 },
