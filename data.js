@@ -55,12 +55,12 @@ const CONFIG = {
     forge:   { nom: 'Forge',        taille: 64, pv: 700,  vision: 240, cout: 175, temps: 30, recherche: true, touche: 'f', role: 'Forge des améliorations pour tout le clan' }
   },
   // Améliorations de la Forge (une seule fois chacune, pour tout le clan)
-  //   bonusDegats : dégâts en plus par type d'animal · armure : dégâts en moins à chaque coup reçu (combattants)
+  //   bonusDegats : dégâts en plus par type d'animal
   //   bonusCapacite : bois en plus par voyage de castor · icone : animal affiché sur le bouton
   // Familles d'animaux : une amélioration de la Forge renforce toute une famille d'un coup
   familles: { griffus: ['soldat', 'tank', 'ratel', 'hibou'], piquants: ['tireur'], castors: ['ouvrier'] },
   ameliorations: {
-    //  famille : animaux concernés · degats / pv : bonus en % (0.15 = +15 %) · portee : en plus · armure : dégâts en moins par coup reçu (tous les combattants)
+    //  famille : animaux concernés · degats / pv : bonus en % (0.15 = +15 %) · portee : en plus
     //  bonusCapacite / coupe : castors (bois par voyage, coupe plus rapide) · tours / porteeTours : tours de guet · requiert : amélioration à avoir avant
     griffes:   { nom: 'Griffes d’acier',     cout: 150, temps: 35, touche: 'g', famille: 'griffus',  degats: 0.15,               desc: 'Lynx, ours, gloutons et hiboux : +15 % de dégâts' },
     griffes2:  { nom: 'Griffes de guerre',   cout: 250, temps: 50, touche: 'g', famille: 'griffus',  degats: 0.15, requiert: 'griffes', desc: 'Lynx, ours, gloutons et hiboux : encore +15 % de dégâts' },
@@ -169,23 +169,6 @@ const CONFIG = {
     debutDur: { jusqua: 300, renforts: 1.4, sauf: [3] } /* pas de groupes renforcés en début de mission 3 (infiltration) */, // 21/12/2026 : tant que la mission a moins de `jusqua` secondes, les groupes et vagues des Ronces ont ×renforts animaux (les premières vagues étaient trop faciles)
     rythmeVagues: 0.85,    // délai avant les vagues prévues des missions (× : plus petit = attaques plus tôt)
     plusDur: { missions: [1, 2, 3, 4, 5], pv: 1.12, renforts: 1.05, vagues: 0.95 }, // en plus, pour ces missions seulement : PV des Ronces et des boss, taille des groupes, délai des vagues (×)
-    // Missions où les Ronces ont un vrai bastion : elles récoltent, bâtissent, s'agrandissent et attaquent comme en escarmouche
-    bot: {
-      missions: [],   // (nouvelle campagne : aucun bastion ennemi, donc pas d'économie du bot)
-      attaques: [],         // missions où il lance aussi ses propres attaques (en plus des sorties prévues)
-      ouvriersDepart: 4,     // castors des Ronces au début
-      boisDepart: 200,
-      ouvriersCible: 8,      // castors voulus avec un seul bastion…
-      ouvriersParBase: 5,    // … et en plus pour chaque nouveau bastion
-      bonusRecolte: 1,
-      expansions: 2,         // nouveaux bastions qu'il peut bâtir près d'autres bosquets
-      expansionTemps: 150,   // secondes avant le premier nouveau bastion…
-      expansionIntervalle: 150, // … puis entre deux
-      premiereVague: 170, intervalleVague: 75, tailleVague: 4, croissanceVague: 1.5,
-      forgeTemps: 200, reflexion: 0.5,
-      // Réglages propres à une mission (remplacent ceux du dessus) : la 6 a déjà trois camps qui envoient des sorties
-      parMission: { 3: { ouvriersDepart: 3, ouvriersCible: 5, boisDepart: 100, bonusRecolte: 0.7, premiereVague: 220, expansionTemps: 210 }, 6: { ouvriersDepart: 3, ouvriersCible: 5, expansions: 2, expansionTemps: 210, expansionIntervalle: 180, bonusRecolte: 0.8 } }
-    }
   },
   difficultes: {
     facile: { nom: 'Facile', bonusRecolte: 0.7, premiereVague: 240, intervalleVague: 100, tailleVague: 2, croissanceVague: 1, ouvriersCible: 6,  reflexion: 1.0,  boisDepart: 150, forgeTemps: 400,

@@ -90,14 +90,11 @@ function creerRonce(x, y) { const n = creerNoeud(x, y, CONFIG.ronces.quantite); 
 
 // Réglages du bot pour la partie en cours (difficulté choisie au menu)
 const IA = () => {
-  const P = { ...CONFIG.ia, ...(botCampagne() ? botMission(numMission()) : CONFIG.difficultes[etat && etat.mode && etat.mode.difficulte] || {}) };
+  const P = { ...CONFIG.ia, ...(CONFIG.difficultes[etat && etat.mode && etat.mode.difficulte] || {}) };
   if (enCoop()) { const C = coopK(); P.bonusRecolte *= C.recolteBot; P.croissanceVague *= C.vagues; P.tailleVagueMax = Math.round((P.tailleVagueMax || 13) * C.vagues); P.ouvriersCible = Math.round((P.ouvriersCible || 8) * 1.3); }
   return P;
 };
-const botMission = n => ({ ...CONFIG.campagne.bot, ...(CONFIG.campagne.bot.parMission[n] || {}) });
 const numMission = () => etat && etat.mode && etat.mode.type === 'campagne' ? (etat.mode.mission || 1) : 0;
-const botCampagne = () => CONFIG.campagne.bot.missions.includes(numMission());   // le bot gère son économie
-const botAttaque = () => CONFIG.campagne.bot.attaques.includes(numMission());    // le bot lance ses propres vagues
 const tVague = t => numMission() > 1 ? t * CONFIG.campagne.rythmeVagues * (plusDur() ? plusDur().vagues : 1) : t;      // heure d'une vague prévue
 
 // Multijoueur : chaque case du salon (joueur ou bot) reçoit un emplacement de départ : un bastion, un camp, 4 castors et 3 lynx.
@@ -143,7 +140,7 @@ function demarrerMulti(mode, P) {
   etat.alliesN = etat.joueurs.filter(s => s.camp === monCamp).length; // nombre de joueurs et bots dans MON équipe (pour distinguer les alliés)
 }
 function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
-  const P = { ...CONFIG.ia, ...(mode.type === 'campagne' ? (CONFIG.campagne.bot.missions.includes(mode.mission) ? botMission(mode.mission) : {}) : CONFIG.difficultes[mode.difficulte] || {}) };
+  const P = { ...CONFIG.ia, ...(mode.type === 'campagne' ? {} : CONFIG.difficultes[mode.difficulte] || {}) };
   etat = {
     version: 7, mode, lancee: false, prochainId: 1, fin: null, temps: 0,
     unites: [], batiments: [], noeuds: [],
@@ -164,11 +161,6 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
 
   if (mode.type === 'campagne') {
     MISSIONS[(mode.mission || 1) - 1].preparer();
-    if (botCampagne()) { // les Ronces démarrent avec quelques castors et du bois
-      const B = botMission(mode.mission), qg = etat.batiments.find(b => b.camp === 'rouge' && b.type === 'qg');
-      etat.cristaux.rouge = B.boisDepart;
-      if (qg) for (let i = 0; i < B.ouvriersDepart; i++) { const u = creerUnite('rouge', 'ouvrier', qg.x - 60 + i * 40, qg.y + 70); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
-    }
   }
   else if (mode.multi) demarrerMulti(mode, P);
   else {

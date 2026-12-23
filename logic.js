@@ -121,7 +121,7 @@ function mettreAJour(dt) {
       : plusProcheUnite(u.x, u.y, autre, porteeDe(u)) || plusProcheBatiment(u.x, u.y, autre, porteeDe(u));
     if (!cible) continue;
     const avantPv = cible.pv;
-    cible.pv -= Math.max(1, (T.degats + bonusDegats(u.camp, u.type)) * (u.kDeg || 1) * dmgMod(u, cible) * (u.chef ? bossDe(u).degats * (u.camp === 'bleu' ? CONFIG.campagne.bossAllies.degats : 1) : 1) * (u.camp === 'bleu' && etat.rune > 0 ? CONFIG.tresors.rune.degats : 1) - armureDe(cible)) * (cible.rage > 0 ? CONFIG.heros.rage.encaisse : 1);
+    cible.pv -= Math.max(1, (T.degats + bonusDegats(u.camp, u.type)) * (u.kDeg || 1) * dmgMod(u, cible) * (u.chef ? bossDe(u).degats * (u.camp === 'bleu' ? CONFIG.campagne.bossAllies.degats : 1) : 1) * (u.camp === 'bleu' && etat.rune > 0 ? CONFIG.tresors.rune.degats : 1)) * (cible.rage > 0 ? CONFIG.heros.rage.encaisse : 1);
     if (sorteMelee(T)) u.hop = .2; // petit bond quand l'ours frappe
     u.frappe = CONFIG.apparence.attaque.duree; // animation d'attaque (dessinerUnite)
     u.arret = CONFIG.arretAttaque;             // court arrêt après le coup
@@ -148,7 +148,7 @@ function mettreAJour(dt) {
     const cible = plusProcheUnite(b.x, b.y, '!' + b.camp, (T.portee + forgeTours(b.camp).p) * (RELIEFS.length ? (reliefEn(b.x, b.y) || { portee: 1 }).portee : 1)); // tour sur un plateau : portée +20 %
     if (!cible) continue;
     const avantPv = cible.pv;
-    cible.pv -= Math.max(1, T.degats * (1 + forgeTours(b.camp).d) - armureDe(cible)) * (cible.rage > 0 ? CONFIG.heros.rage.encaisse : 1); b.recharge = T.cadence; touche(cible, b, avantPv); sonAttaque('plume', b.x, b.y); b.cc = (b.cc || 0) + 1; b.ct = cible.id;
+    cible.pv -= Math.max(1, T.degats * (1 + forgeTours(b.camp).d)) * (cible.rage > 0 ? CONFIG.heros.rage.encaisse : 1); b.recharge = T.cadence; touche(cible, b, avantPv); sonAttaque('plume', b.x, b.y); b.cc = (b.cc || 0) + 1; b.ct = cible.id;
     tirs.push({ sorte: 'plume', x1: b.x, y1: b.y - tailleBat(b) * 0.8, x2: cible.x, y2: cible.y, camp: b.camp, t: 0.3, max: 0.3 });
   }
 

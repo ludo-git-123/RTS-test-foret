@@ -120,9 +120,10 @@ function penserLesIA(dt) {
   }
 }
 function penserIA(dt) {
-  const ia = etat.ia, P = IA(), campagne = etat.mode.type === 'campagne', eco = !campagne || botCampagne();
+  const ia = etat.ia;
   ia.chrono -= dt;
   if ((ia.reflexion -= dt) > 0) return;
+  const P = IA(), campagne = etat.mode.type === 'campagne', eco = !campagne;
   ia.reflexion = P.reflexion;
 
   const rouges = etat.unites.filter(u => u.camp === 'rouge');
@@ -181,7 +182,7 @@ function penserIA(dt) {
       ia.lancee = 0;
     }
   }
-  if ((!campagne || botAttaque()) && ia.chrono <= 0 && dispo.length >= taille) {
+  if (!campagne && ia.chrono <= 0 && dispo.length >= taille) {
     dispo.slice(0, taille).forEach(u => u.vague = true); // le reste garde la base
     if (!etat.penseur || etat.penseur.camp !== 'bleu') { son('cor'); signaler(etat.penseur ? 'Un clan ennemi lance une attaque !' : 'Le clan des Ronces lance une attaque !'); }
     ia.numero++; ia.taille += P.croissanceVague; ia.chrono = P.intervalleVague; ia.lancee = taille; ia.tLancee = etat.temps;

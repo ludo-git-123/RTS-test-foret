@@ -296,12 +296,6 @@ const bonusPvForge = (camp, type) => 1 + sommeForge(camp, type, 'pv');
 const bonusPorteeForge = (camp, type) => sommeForge(camp, type, 'portee');
 const amelioDispo = (camp, cle) => { const A = CONFIG.ameliorations[cle]; return A && !ameliore(camp, cle) && (!A.requiert || ameliore(camp, A.requiert)); };
 const forgeTours = camp => { let d = 0, p = 0; if (etat && etat.ameliorations) for (const [cle, A] of Object.entries(CONFIG.ameliorations)) if (ameliore(camp, cle)) { d += A.tours || 0; p += A.porteeTours || 0; } return { d, p }; };
-function armureDe(cible) { // dégâts en moins par coup reçu (combattants seulement)
-  if (estBat(cible) || cible.type === 'ouvrier') return 0;
-  let s = 0;
-  for (const [cle, A] of Object.entries(CONFIG.ameliorations)) if (A.armure && ameliore(cible.camp, cle)) s += A.armure;
-  return s;
-}
 function capaciteRecolte(camp) {
   let s = CONFIG.recolte.capacite;
   s += sommeForge(camp, 'ouvrier', 'bonusCapacite');
@@ -331,10 +325,13 @@ function pointVers(u, e) {
 // camp : 'bleu' = les animaux bleus ; '!bleu' = tous les camps sauf bleu (les ennemis de bleu)
 const campOk = (c, camp) => camp.charCodeAt(0) === 33 ? c !== camp.slice(1) && c !== 'cache' : c === camp;
 function plusProcheUnite(x, y, camp, max = Infinity, filtre = null) {
+  const sauf = camp.charCodeAt(0) === 33, c = sauf ? camp.slice(1) : camp; // « !bleu » : tous sauf bleu (et sauf les cachés), comme campOk
   let meilleure = null, dMin = max;
   for (const v of etat.unites) {
-    if (!campOk(v.camp, camp) || v.pv <= 0 || v.cadavre || (filtre && !filtre(v))) continue;
-    const d = Math.hypot(v.x - x, v.y - y);
+    const dx = v.x - x, dy = v.y - y;
+    if (dx > dMin || dx < -dMin || dy > dMin || dy < -dMin) continue; // trop loin : inutile de calculer la distance
+    if ((sauf ? v.camp === c || v.camp === 'cache' : v.camp !== c) || v.pv <= 0 || v.cadavre || (filtre && !filtre(v))) continue;
+    const d = Math.hypot(dx, dy);
     if (d <= dMin) { dMin = d; meilleure = v; }
   }
   return meilleure;
@@ -342,8 +339,9 @@ function plusProcheUnite(x, y, camp, max = Infinity, filtre = null) {
 function plusProcheBatiment(x, y, camp, max = Infinity, reel = null) { // reel : (bots, 1v1v1) ne regarder que les bâtiments de ce camp d'origine
   let meilleur = null, dMin = max;
   for (const b of etat.batiments) {
-    if (!campOk(b.camp, camp) || b.pv <= 0 || (reel && b.cr !== reel)) continue;
-    const d = distanceA({ x, y }, b);
+    const h = tailleBat(b), dx = Math.max(Math.abs(x - b.x) - h, 0), dy = Math.max(Math.abs(y - b.y) - h, 0);
+    if (dx > dMin || dy > dMin || !campOk(b.camp, camp) || b.pv <= 0 || (reel && b.cr !== reel)) continue;
+    const d = Math.hypot(dx, dy);
     if (d <= dMin) { dMin = d; meilleur = b; }
   }
   return meilleur;

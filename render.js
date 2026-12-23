@@ -31,11 +31,6 @@ function dessinerIconeAmelio(g, cle) {
       g.restore();
     }
     g.fillStyle = '#7a5a36'; g.beginPath(); g.ellipse(0, 22, 10, 5, 0, 0, 7); g.fill(); g.strokeStyle = '#c9a45c'; g.lineWidth = 2; g.stroke(); // lien de cuir
-  } else if (cle === 'cuirasses') { // plastron d'acier riveté
-    g.beginPath(); g.moveTo(-24, -20); g.quadraticCurveTo(0, -30, 24, -20); g.lineTo(20, 10); g.quadraticCurveTo(0, 30, -20, 10); g.closePath();
-    g.fillStyle = acier(-24, -28, 20, 24); g.fill(); g.strokeStyle = '#2a2420'; g.lineWidth = 2; g.stroke();
-    g.strokeStyle = 'rgba(40,40,45,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -25); g.lineTo(0, 22); g.stroke();
-    g.fillStyle = '#c9a45c'; for (const [x, y] of [[-18, -16], [18, -16], [-15, 6], [15, 6], [0, -22]]) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); }
   } else if (cle === 'haches') { // hache de castor, lame brillante
     g.save(); g.rotate(-.5);
     g.strokeStyle = '#6b4626'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 30); g.lineTo(0, -26); g.stroke();
