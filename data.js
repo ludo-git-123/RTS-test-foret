@@ -98,12 +98,12 @@ const CONFIG = {
   // Multijoueur (escarmouche) : emplacements de départ (x, y, sens x, sens y : le sens oriente l'arrangement des animaux vers le centre de la carte) et formats de partie.
   // Un format = des équipes ; chaque équipe est un camp (bleu, rouge, vert) et chaque case de l'équipe est un joueur ou un bot.
   multi: {
-    sites: { BL: [490, 1580, 1, 1], TR: [2710, 420, -1, -1], TL: [470, 360, 1, -1], BR: [2730, 1640, -1, 1], ML: [490, 1000, 1, 1], MR: [2710, 1000, -1, -1], TM: [1700, 360, 1, -1], BM: [1700, 1640, 1, 1], CW: [700, 1000, 1, 1] },
+    sites: { BL: [490, 1580, 1, 1], TR: [2710, 420, -1, -1], TL: [470, 360, 1, -1], BR: [2730, 1640, -1, 1], ML: [490, 1000, 1, 1], MR: [2710, 1000, -1, -1], TM: [1900, 360, -1, -1], BM: [1900, 1640, -1, 1], CW: [700, 1000, 1, 1] },
     formats: {
       '1v1':   { nom: '1 contre 1',            equipes: [['BL'], ['TR']] },
       '2v2':   { nom: '2 contre 2',            equipes: [['BL', 'TL'], ['TR', 'BR']] },
       '3v3':   { nom: '3 contre 3',            equipes: [['BL', 'TL', 'ML'], ['TR', 'BR', 'MR']] },
-      '1v1v1': { nom: '1 contre 1 contre 1',   equipes: [['CW'], ['TM'], ['BM']] } // trois départs qui se partagent la carte en tiers égaux (surface et bois) : CW = centre-ouest, TM = haut-milieu, BM = bas-milieu
+      '1v1v1': { nom: '1 contre 1 contre 1',   equipes: [['CW'], ['TM'], ['BM']] } // trois départs qui se partagent la carte en tiers égaux (surface et bois) : CW = centre-ouest, TM = haut, BM = bas, décalés de 200 vers l'est le 23/12/2026 pour ne pas acculer CW ; bois complété par garnirBois, state.js
     },
     camps: ['bleu', 'rouge', 'vert'],
     populationLimite: 60,   // plafond de population PAR joueur ou bot
@@ -176,7 +176,7 @@ const CONFIG = {
               desc: 'Le clan des Ronces coupe lentement son bois et attaque tard, par petits groupes.' },
     moyen:  { nom: 'Moyen',  bonusRecolte: 1.15, premiereVague: 135, intervalleVague: 65,  tailleVague: 4, croissanceVague: 2, ouvriersCible: 9,  ouvriersParBase: 3, expansions: 1, expansionTemps: 300, expansionIntervalle: 240, expansionArmee: 7, expansionBois: 2500, reflexion: 0.5,  boisDepart: 250,
               desc: 'Un adversaire équilibré, qui attaque par vagues régulières et bâtit un 2e bastion quand il se sent prêt.' },
-    dur:    { nom: 'Dur',    malin: true, bonusRecolte: 1.5, premiereVague: 90, intervalleVague: 55,  tailleVague: 6, croissanceVague: 3, bonusVagues: [1, 1], tailleVagueMax: 15, ouvriersCible: 12, ouvriersParBase: 4, expansions: 2, expansionTemps: 240, expansionIntervalle: 180, expansionArmee: 8, expansionBois: 3000, /* 21/12 : 1re vague 20 s plus tôt (écart inchangé), +1 animal aux vagues 1 et 2, meilleure économie (récolte) */ reflexion: 0.35, boisDepart: 400, forgeTemps: 160,
+    dur:    { nom: 'Dur',    malin: true, bonusRecolte: 1.5, premiereVague: 90, intervalleVague: 55,  tailleVague: 6, croissanceVague: 3, bonusVagues: [1, 1], tailleVagueMax: 15, ouvriersCible: 12, ouvriersParBase: 4, expansions: 2, expansionTemps: 240, expansionIntervalle: 180, expansionArmee: 8, expansionBois: 3000, /* 21/12 : 1re vague 20 s plus tôt (écart inchangé), +1 animal aux vagues 1 et 2, meilleure économie (récolte) */ reflexion: 0.35, boisDepart: 400, forgeTemps: 240, forgeBois: 250 /* forge (175) seulement s'il a assez de bois : il en garde 75 et n'arrête pas d'entraîner */,
 
               desc: 'Il récolte bien plus vite et frappe tôt. Il attaque en groupe, adapte son armée à la tienne, recule quand il perd, défend sa base et peut bâtir jusqu’à 2 bastions de plus.' }
   },

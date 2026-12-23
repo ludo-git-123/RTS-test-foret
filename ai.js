@@ -38,7 +38,7 @@ function constructionIA(rouges, centre) {
   if (population('rouge') + 3 >= popMax('rouge') && popMax('rouge') < limitePop()) veut = 'habitat';
   else if (P.expansions && nbBases < 1 + P.expansions && bonMomentBastion(P, mes, rouges, ouvriers) && (spot = emplacementExpansion(centre))) veut = 'qg'; // nouveau bastion près d'un autre bosquet
   else if (ia.numero >= 2 && !nb('usine')) veut = 'usine';
-  else if (etat.temps >= IA().forgeTemps && !nb('forge')) veut = 'forge';
+  else if (etat.temps >= P.forgeTemps && !nb('forge') && etat.cristaux.rouge >= (P.forgeBois || 0)) veut = 'forge'; // forgeBois (dur) : seulement s'il a du bois en réserve, sans arrêter d'entraîner pour économiser
   else if (etat.temps > 120 && nb('tour') < 1) veut = 'tour';
   else if (etat.cristaux.rouge > 350 && nb('caserne') < 2) veut = 'caserne';
   else if (P.malin && etat.cristaux.rouge > 450 && ia.numero >= 3 && nb('caserne') < 3) veut = 'caserne';

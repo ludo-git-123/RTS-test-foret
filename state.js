@@ -108,6 +108,17 @@ function planMulti(mode) {
   }));
   return plan;
 }
+// 1v1v1 : chaque départ a au moins 5 bosquets à moins de 450 et 8 à moins de 700 ; on ajoute ceux qui manquent, toujours aux mêmes places (la carte des autres modes ne change pas)
+function garnirBois(sites) {
+  const C = CARTES[etat.carte], relief = (C.reliefs || []).concat(C.passerelles || []);
+  const nb = ([x, y], r) => etat.noeuds.filter(n => Math.hypot(n.x - x, n.y - y) < r).length;
+  const libre = (x, y) => x > BX0 + 60 && x < BX1 - 60 && y > BY0 + 60 && y < BY1 - 60 && !OBSTACLES.some(o => Math.hypot(o.x - x, o.y - y) < o.r + 50) && !relief.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 45)
+    && !etat.noeuds.some(n => Math.hypot(n.x - x, n.y - y) < 110) && !etat.batiments.some(b => Math.hypot(b.x - x, b.y - y) < tailleBat(b) + 110);
+  for (const [r0, r1, mini, dans] of [[240, 440, 5, 450], [460, 690, 8, 700]]) for (const s of sites) for (let a = 0; a < 240 && nb(s, dans) < mini; a++) {
+    const r = r0 + (a % 6) * (r1 - r0) / 5, x = Math.round(s[0] + Math.cos(a * 2.4) * r), y = Math.round(s[1] + Math.sin(a * 2.4) * r);
+    if (libre(x, y)) etat.noeuds.push(creerNoeud(x, y, CONFIG.boisParBosquet));
+  }
+}
 function demarrerMulti(mode, P) {
   const M = CONFIG.multi, F = M.formats[mode.multi.format] || M.formats['1v1'];
   etat.camps = F.equipes.map((_, i) => M.camps[i]);
@@ -128,6 +139,7 @@ function demarrerMulti(mode, P) {
     const q = pt(s, 0, 0), c = pt(s, 190, 60);
     etat.batiments.push(propre(s, creerBatiment(s.camp, 'qg', q.x, q.y)), propre(s, creerBatiment(s.camp, 'caserne', c.x, c.y)));
   }
+  if (mode.multi.format === '1v1v1') garnirBois(etat.joueurs.map(s => M.sites[s.site]));
   construireGrille();
   for (const s of etat.joueurs) {
     for (let i = 0; i < 4; i++) { const p = pt(s, -80 + i * 45, -100), u = propre(s, creerUnite(s.camp, 'ouvrier', p.x, p.y)); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
