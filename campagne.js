@@ -462,11 +462,11 @@ const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireu
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
 // 23/12/2026 : Mamie Venin ne se téléporte plus. À la moitié de sa vie, elle appelle 5 ensorcelés et s'enfuit vers le cœur vivant le plus proche,
 // où elle regagne FUITE_6.soin de sa vie par seconde. Cœur détruit : elle file vers le suivant. Plus de cœur : plus de soin. Guérie : elle revient se battre.
-const FUITE_6 = { seuil: .5, soin: .02, vitesse: 2, distance: 75, portee: 130, appel: ['soldat', 'soldat', 'tireur', 'tireur', 'tank'] };
+const FUITE_6 = { seuil: .5, soin: .02, vitesse: 2, distance: 75, portee: 130, defense: 330 /* elle ne s'éloigne pas plus du cœur qu'elle défend */, appel: ['soldat', 'soldat', 'tireur', 'tireur', 'tank'] };
 function majFuiteMamie(m, e, dt) {
   if (e.pv <= 0) return;
   const coeur = () => m.coeurs.map(trouver).filter(Boolean).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
-  const partir = c => { e.fuite = c.id; if (e.kVitAvant == null) e.kVitAvant = e.kVit || 1; e.kVit = Math.max(FUITE_6.vitesse, e.kVitAvant); e.chemin = []; e.ordres = []; };
+  const partir = c => { e.fuite = c.id; e.auCoeur = false; e.coeurPv = c.pv; e.defend = 0; if (e.kVitAvant == null) e.kVitAvant = e.kVit || 1; e.kVit = Math.max(FUITE_6.vitesse, e.kVitAvant); e.chemin = []; e.ordres = []; };
   const finir = () => { e.fuite = null; e.traverse = false; e.deplacement = false; e.chemin = []; if (e.kVitAvant != null) e.kVit = e.kVitAvant; e.kVitAvant = null; };
   if (!e.fuite) {
     if (e.pv >= e.pvMax * FUITE_6.seuil || !e.phase2) return; // phase2 : le cri de la mi-vie (missions.js) passe d'abord
@@ -483,11 +483,20 @@ function majFuiteMamie(m, e, dt) {
     if (!c) { finir(); e.vague = true; signaler('Plus aucun cœur de ronces : Mamie Venin ne peut plus se soigner !', true); return; }
     partir(c); signaler('Mamie Venin file vers un autre cœur de ronces !', true);
   }
-  e.poursuite = null; e.arret = 0;
+  if (c.pv < e.coeurPv) { if (e.auCoeur && !(e.defend > 0)) signaler('Mamie Venin défend son cœur de ronces !', true); e.defend = 3; } // on attaque le cœur où elle se soigne
+  else if (e.defend > 0) e.defend -= dt;
+  e.coeurPv = c.pv;
   const d = Math.hypot(c.x - e.x, c.y - e.y), loin = d > FUITE_6.portee;
-  e.traverse = loin; // en fuite, elle passe entre les pattes des animaux
+  if (!loin) e.auCoeur = true;
+  // Défense : elle se jette sur ceux qui frappent le cœur (d'abord ceux qui le visent), sans s'en éloigner ; elle ne se soigne que tout près de lui
+  const menace = v => v && v.camp === 'bleu' && v.pv > 0 && Math.hypot(v.x - c.x, v.y - c.y) < FUITE_6.defense;
+  let cible = null;
+  if (e.auCoeur && e.defend > 0) { cible = trouver(e.poursuite); if (!menace(cible) || estBat(cible)) cible = plusProcheUnite(e.x, e.y, 'bleu', 700, v => menace(v) && v.poursuite === c.id) || plusProcheUnite(e.x, e.y, 'bleu', 700, menace); }
+  if (cible) { if (e.poursuite !== cible.id) e.chemin = []; e.poursuite = cible.id; e.deplacement = false; e.traverse = false; if (loin) return; }
+  else { if (e.poursuite != null) e.chemin = []; e.poursuite = null; e.arret = 0; }
+  if (!cible) e.traverse = loin; // en fuite, elle passe entre les pattes des animaux
   if (loin) { e.deplacement = true; if (!e.chemin.length) allerA(e, c.x + (e.x - c.x) / d * FUITE_6.distance, c.y + (e.y - c.y) / d * FUITE_6.distance); return; }
-  if (!e.chemin.length) e.deplacement = false; // arrivée : elle mord ceux qui s'approchent
+  if (!cible && !e.chemin.length) e.deplacement = false; // arrivée : elle mord ceux qui s'approchent
   e.pv = Math.min(e.pvMax, e.pv + e.pvMax * FUITE_6.soin * dt);
   if ((e.tSoin = (e.tSoin || 0) - dt) <= 0) { e.tSoin = 1; effets.push({ type: 'texte', texte: '+' + Math.round(e.pvMax * FUITE_6.soin), x: e.x, y: e.y - 40, t: 1, max: 1 }); }
   if (e.pv >= e.pvMax) { finir(); const p = plusProcheUnite(e.x, e.y, 'bleu', 700); if (p) e.poursuite = p.id; signaler('Mamie Venin est guérie et revient se battre !', true); }
