@@ -130,7 +130,7 @@ function demarrerMulti(mode, P) {
   }
   construireGrille();
   for (const s of etat.joueurs) {
-    for (let i = 0; i < 4 + (s.humain ? 0 : P.castorsDepart || 0); i++) { const p = pt(s, -80 + i * 45, -100), u = propre(s, creerUnite(s.camp, 'ouvrier', p.x, p.y)); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
+    for (let i = 0; i < 4; i++) { const p = pt(s, -80 + i * 45, -100), u = propre(s, creerUnite(s.camp, 'ouvrier', p.x, p.y)); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
     for (let i = 0; i < 3; i++) { const p = pt(s, 150 + i * 40, -60); etat.unites.push(propre(s, creerUnite(s.camp, 'soldat', p.x, p.y))); }
   }
   etat.ia = (etat.bots[0] && etat.bots[0].ia) || { chrono: 99999, taille: 99, numero: 1, reflexion: 0 };
@@ -169,7 +169,7 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
     }
     construireGrille();
     for (const camp of ['bleu', 'rouge']) {
-      for (let i = 0; i < 4 + (camp === 'rouge' ? IA().castorsDepart || 0 : 0); i++) { // castorsDepart : castors en plus pour le bot (Dur)
+      for (let i = 0; i < 4; i++) {
         const p = pos[camp](340 + i * 45, 1480);
         const u = creerUnite(camp, 'ouvrier', p.x, p.y);
         etat.unites.push(u);

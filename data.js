@@ -176,7 +176,7 @@ const CONFIG = {
               desc: 'Le clan des Ronces coupe lentement son bois et attaque tard, par petits groupes.' },
     moyen:  { nom: 'Moyen',  bonusRecolte: 1.15, premiereVague: 135, intervalleVague: 65,  tailleVague: 4, croissanceVague: 2, ouvriersCible: 9,  ouvriersParBase: 3, expansions: 1, expansionTemps: 300, expansionIntervalle: 240, expansionArmee: 7, expansionBois: 2500, reflexion: 0.5,  boisDepart: 250,
               desc: 'Un adversaire équilibré, qui attaque par vagues régulières et bâtit un 2e bastion quand il se sent prêt.' },
-    dur:    { nom: 'Dur',    malin: true, bonusRecolte: 1.5, premiereVague: 90, intervalleVague: 55,  tailleVague: 6, croissanceVague: 3, bonusVagues: [1, 1], castorsDepart: 1, tailleVagueMax: 15, ouvriersCible: 12, ouvriersParBase: 4, expansions: 2, expansionTemps: 240, expansionIntervalle: 180, expansionArmee: 8, expansionBois: 3000, /* 21/12 : 1re vague 20 s plus tôt (écart inchangé), +1 animal aux vagues 1 et 2, meilleure économie (récolte, castors, 2e bastion) */ reflexion: 0.35, boisDepart: 400, forgeTemps: 160,
+    dur:    { nom: 'Dur',    malin: true, bonusRecolte: 1.5, premiereVague: 90, intervalleVague: 55,  tailleVague: 6, croissanceVague: 3, bonusVagues: [1, 1], tailleVagueMax: 15, ouvriersCible: 12, ouvriersParBase: 4, expansions: 2, expansionTemps: 240, expansionIntervalle: 180, expansionArmee: 8, expansionBois: 3000, /* 21/12 : 1re vague 20 s plus tôt (écart inchangé), +1 animal aux vagues 1 et 2, meilleure économie (récolte) */ reflexion: 0.35, boisDepart: 400, forgeTemps: 160,
 
               desc: 'Il récolte bien plus vite et frappe tôt. Il attaque en groupe, adapte son armée à la tienne, recule quand il perd, défend sa base et peut bâtir jusqu’à 2 bastions de plus.' }
   },
