@@ -32,7 +32,7 @@ function selectionnerType(type, ajouter) { // tous les animaux de ce type visibl
   if (!ajouter) toutDeselectionner(); else etat.batiments.forEach(b => b.sel = false);
   etat.unites.forEach(u => { if (u.camp === 'bleu' && u.type === type && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1) u.sel = true; });
 }
-const estCastor = u => u.type === 'ouvrier' && !u.passif; // les blessés du convoi (mission 4) ne travaillent pas
+const estCastor = u => u.type === 'ouvrier' && !u.passif; // un castor qui peut travailler
 const estInactif = u => u.camp === 'bleu' && estCastor(u) && !u.attente && !u.tache && !u.chemin.length && u.poursuite == null;
 function selectionnerArmee() {
   toutDeselectionner();

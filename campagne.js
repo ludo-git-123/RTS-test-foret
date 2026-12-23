@@ -342,31 +342,17 @@ const RECIT_4 = [
 const prochaineEmbuscade4 = () => { const i = EMBUSCADES_4.findIndex((_, k) => !etat.mission.embuscades.includes(k)); return i < 0 ? 'Plus d’embuscade sur la route.' : `Prochaine embuscade (${etat.mission.embuscades.length + 1} / ${EMBUSCADES_4.length}) : ${compoGroupe(EMBUSCADES_4[i].unites)}.`; };
 const herosVivant = () => trouver(etat.mission.heros);
 const distHeros = p => { const h = herosVivant(); return h ? Math.hypot(h.x - p.x, h.y - p.y) : Infinity; };
-// 21/12/2026 : un CONVOI de blessés du Lac suit Pique-Fesses (lentement). S'ils arrivent vivants à la Pierre-Levée, ils deviennent soigneurs.
-const convoi4 = () => (etat.mission.convoi || []).map(id => etat.unites.find(u => u.id === id && u.pv > 0)).filter(Boolean);
-function majConvoi4(m, dt) {
-  const h = herosVivant(), vivants = convoi4();
-  if (!h) return;
-  vivants.forEach((u, i) => { // ils suivent Pique-Fesses, sans attaquer
-    u.suivi = (u.suivi || 0) - dt; const d = Math.hypot(u.x - h.x, u.y - h.y);
-    if (u.suivi <= 0 && d > 130) { u.suivi = 1; allerA(u, h.x - 50 + (i % 2) * 40, h.y + 40 + Math.floor(i / 2) * 30); }
-  });
-  if (m.etape >= 2 && vivants.length) { // arrivés à la Pierre-Levée : les blessés soignent la troupe
-    if (!m.soigneurs) { m.soigneurs = true; signaler(`${vivants.length} blessé(s) guéri(s) par le voyage : ils soignent ta troupe !`, true); son('cor'); }
-    for (const u of etat.unites) if (u.camp === 'bleu' && u.type !== 'ouvrier' && u.pv < pvMax(u) && vivants.some(c => Math.hypot(c.x - u.x, c.y - u.y) < 260)) u.pv = Math.min(pvMax(u), u.pv + 3 * vivants.length * dt);
-  }
-}
 const MISSION_4 = {
   numero: 4, carte: 'coeur', preparer: () => preparerMission4(),
   titre: 'L’Escorte de Pique-Fesses', genre: 'Escorte', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
-  briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. Quatre blessés du Lac fuient avec vous et suivent Pique-Fesses, mais lentement : ne les laisse pas en arrière, ils soigneront ta troupe s’ils arrivent vivants. S’il tombe, tout est perdu.",
-  get victoire() { const n = etat.mission && etat.mission.soigneurs ? convoi4().length : 0; return (n ? `Les ${n} blessé(s) du convoi sont sauvés : le Lac les accueille. ` : '') + "Le Glouton Boulimique, qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…"; },
+  briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. S’il tombe, tout est perdu.",
+  victoire: "Le Glouton Boulimique, qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…",
   defaite: 'Pique-Fesses est tombé. La campagne s’arrête ici… pour cette fois.',
   perdu: () => !herosVivant(),
   cible: () => { const e = etat.mission.etape; return e === 0 ? POINTS_4.gue : e === 1 ? POINTS_4.pierre : null; },
   maj: dt => {
     const m = etat.mission; m.temps += dt;
-    majConvoi4(m, dt);
+    if (m.convoi) { for (const u of etat.unites) if (m.convoi.includes(u.id)) { u.passif = false; u.kVit = 1; u.nom = 'Copeau'; envoyerRecolter(u, noeudProchain(u)); } delete m.convoi; } // ancienne sauvegarde : les blessés du convoi (supprimé le 23/12/2026) deviennent des castors normaux
     EMBUSCADES_4.forEach((E, i) => {
       if (m.embuscades.includes(i) || distHeros(E) > E.rayon) return;
       const compo = compoGroupe(E.unites);
@@ -376,10 +362,10 @@ const MISSION_4 = {
     RECIT_4.forEach((R, i) => { if (!m.recit.includes(i) && distHeros(R) < R.rayon) { m.recit.push(i); dire('Pique-Fesses', R.texte); } });
   },
   etapes: [
-    { texte: 'Mène Pique-Fesses et le convoi jusqu’au Gué des Saules', progres: () => `à ${Math.round(distHeros(POINTS_4.gue) / 10)} pas · convoi ${convoi4().length} / 4`,
+    { texte: 'Mène Pique-Fesses jusqu’au Gué des Saules', progres: () => `à ${Math.round(distHeros(POINTS_4.gue) / 10)} pas`,
       aide: () => `${prochaineEmbuscade4()} Sélectionne Pique-Fesses (le vieux hérisson, son nom est au-dessus de sa tête) et ta troupe, puis clic droit vers le cercle doré. Garde-le entouré.`,
       fini: () => distHeros(POINTS_4.gue) < 140 },
-    { texte: 'Mène Pique-Fesses et le convoi jusqu’à la Pierre-Levée', progres: () => `à ${Math.round(distHeros(POINTS_4.pierre) / 10)} pas · convoi ${convoi4().length} / 4`,
+    { texte: 'Mène Pique-Fesses jusqu’à la Pierre-Levée', progres: () => `à ${Math.round(distHeros(POINTS_4.pierre) / 10)} pas`,
       aide: () => `${prochaineEmbuscade4()} Le cercle doré marque la Pierre-Levée. Préserve ta troupe : envoie des renforts depuis le camp si besoin.`,
       fini: () => distHeros(POINTS_4.pierre) < 200 },
     { texte: 'Fais tomber le Glouton Boulimique (il sera libéré)', progres: () => pvBoss(etat.mission.boss),
@@ -389,14 +375,13 @@ const MISSION_4 = {
   ]
 };
 function preparerMission4() {
-  etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], recit: [], heros: null, boss: null, convoi: [] };
+  etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], recit: [], heros: null, boss: null };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
   etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640));
   construireGrille();
-  departLac(5);
+  departLac(7); // 5 + 2 castors (23/12/2026, à la place du convoi de blessés)
   for (const [t, x, y] of [['soldat', 680, 1380], ['soldat', 720, 1380], ['tireur', 680, 1330], ['tireur', 730, 1330], ['tank', 840, 1330]]) etat.unites.push(creerUnite('bleu', t, x, y));
   const h = creerBoss('bleu', 'piqueCendre', 600, 1410); etat.unites.push(h); etat.mission.heros = h.id;
-  for (let i = 0; i < 4; i++) { const b = creerUnite('bleu', 'ouvrier', 550 + (i % 2) * 36, 1460 + Math.floor(i / 2) * 36); b.nom = 'Blessé'; b.passif = true; b.tache = null; b.kVit = .8; b.pv = b.pvMax = Math.round(b.pv * 1.5); etat.unites.push(b); etat.mission.convoi.push(b.id); } // le convoi de blessés
   lancerGroupe({ soldat: 3, tireur: 2, tank: 1 }, 2420, 880, false);
   const b = creerBoss('rouge', 'machefer', 2400, 790); etat.unites.push(b); etat.mission.boss = b.id;
 }

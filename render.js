@@ -177,10 +177,6 @@ function dessinerUnite(u) {
   if (AL && AL.marque) { const my = u.y - r * 1.9 - (u.pv < pvMax(u) || actif ? 16 : 6) + saut; ctx.fillStyle = AL.couleur; ctx.strokeStyle = 'rgba(20,14,6,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(u.x, my - 4.5); ctx.lineTo(u.x + 3.5, my); ctx.lineTo(u.x, my + 4.5); ctx.lineTo(u.x - 3.5, my); ctx.closePath(); ctx.fill(); ctx.stroke(); } // petit losange : animal de ton ami
   if (u.pv < pvMax(u) || actif || u.chef || u.type === 'heros') barreVie(u.x, u.y - r * 1.9 - 8, r * 2.6, u.pv / pvMax(u));
   if (u.chef) etiquette(bossDe(u).nom.toUpperCase(), u.x, u.y - r * 1.9 - 14);
-  else if (u.type === 'ouvrier' && u.passif && u.camp === 'bleu') { // blessé du convoi : petite croix de soin, pour ne pas le confondre avec un castor au repos
-    const cy = u.y - r * 1.9 - 18; rond(ctx, u.x, cy, 7.5, 'rgba(14,20,12,.85)'); rond(ctx, u.x, cy, 6.3, '#f1ead8');
-    ctx.fillStyle = '#4c9a55'; ctx.fillRect(u.x - 1.4, cy - 4.2, 2.8, 8.4); ctx.fillRect(u.x - 4.2, cy - 1.4, 8.4, 2.8);
-  }
   else if (u.type === 'heros') etiquette(u.nom.toUpperCase(), u.x, u.y - r * 1.9 - 14);
   for (let i = 0; i < rangVeteran(u); i++) { // galons de vétéran
     const gx = u.x - r * 1.3 - 4, gy = u.y - r * 1.9 - 6 + i * 4;

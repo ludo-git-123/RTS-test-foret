@@ -270,7 +270,6 @@ function barreVieHTML(pv, max) {
 
 // --- Fiches de statistiques ---
 function etatUnite(u) {
-  if (u.type === 'ouvrier' && u.passif) return u.chemin.length ? 'Blessé : suit Pique-Fesses' : 'Blessé : attend Pique-Fesses';
   const t = u.tache;
   if (t) return { aller: 'Part couper du bois', recolte: 'Abat un arbre', retour: `Rapporte ${u.charge} bois`, construire: 'Bâtit', reparer: 'Répare' }[t.etat];
   if (u.ordres && u.ordres.length && !t) return `${trouver(u.poursuite) ? 'Attaque' : u.chemin.length ? 'En mouvement' : 'Au repos'} · ${u.ordres.length} ordre${u.ordres.length > 1 ? 's' : ''} en file`;
