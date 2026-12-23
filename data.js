@@ -98,7 +98,7 @@ const CONFIG = {
   // Multijoueur (escarmouche) : emplacements de départ (x, y, sens x, sens y : le sens oriente l'arrangement des animaux vers le centre de la carte) et formats de partie.
   // Un format = des équipes ; chaque équipe est un camp (bleu, rouge, vert) et chaque case de l'équipe est un joueur ou un bot.
   multi: {
-    sites: { BL: [370, 1700, 1, 1], TR: [2830, 300, -1, -1], TL: [370, 360, 1, -1], BR: [2830, 1640, -1, 1], ML: [370, 1000, 1, 1], MR: [2830, 1000, -1, -1], TM: [1700, 360, 1, -1], BM: [1700, 1640, 1, 1], CW: [700, 1000, 1, 1] },
+    sites: { BL: [490, 1580, 1, 1], TR: [2710, 420, -1, -1], TL: [470, 360, 1, -1], BR: [2730, 1640, -1, 1], ML: [490, 1000, 1, 1], MR: [2710, 1000, -1, -1], TM: [1700, 360, 1, -1], BM: [1700, 1640, 1, 1], CW: [700, 1000, 1, 1] },
     formats: {
       '1v1':   { nom: '1 contre 1',            equipes: [['BL'], ['TR']] },
       '2v2':   { nom: '2 contre 2',            equipes: [['BL', 'TL'], ['TR', 'BR']] },
@@ -527,39 +527,39 @@ for (const C of Object.values(CARTES)) {
 const AMBIANCES = {
   clairiere: { herbe: '#556239', eau: '#35596a', roche: ['#7d7870', '#928d84'], rive: '#3e3829',
     taches: { couleurs: ['rgba(110,120,60,.18)', 'rgba(40,50,25,.16)'], nombre: 26 },
-    chemins: [[[370, 1700], [800, 1500], [1250, 1300], [1600, 1000], [1950, 700], [2400, 500], [2830, 300]]],
+    chemins: [[[490, 1580], [800, 1500], [1250, 1300], [1600, 1000], [1950, 700], [2400, 500], [2710, 420]]],
     deco: { fleurs: 70, buisson: 30, pierres: 30, fougere: 25, champi: 10 } },
   foret_sombre: { herbe: '#2f3d2a', eau: '#243f4a', roche: ['#5d5a55', '#74716a'], rive: '#201d16',
     taches: { couleurs: ['rgba(15,25,12,.3)', 'rgba(60,80,45,.18)', 'rgba(40,30,20,.2)'], nombre: 36 },
-    chemins: [[[370, 1700], [800, 1500], [1250, 1250], [1700, 1000], [2200, 700], [2830, 300]], [[370, 1700], [900, 1750], [1500, 1750], [2200, 1650], [2830, 1640]]],
+    chemins: [[[490, 1580], [800, 1500], [1250, 1250], [1700, 1000], [2200, 700], [2710, 420]], [[490, 1580], [900, 1750], [1500, 1750], [2200, 1650], [2730, 1640]]],
     deco: { fougere: 90, champi: 40, souche: 26, mousse: 30, arbreMort: 12, pierres: 25 } },
   foret_fleurie: { herbe: '#6a8a45', eau: '#3d6f80', roche: ['#8a8578', '#a19b8c'], rive: '#9a8a5c', sable: true,
     taches: { couleurs: ['rgba(170,190,90,.2)', 'rgba(255,230,140,.14)', 'rgba(70,110,50,.16)'], nombre: 30 },
-    chemins: [[[370, 1700], [700, 1450], [1000, 1250], [1250, 700], [1700, 350], [2300, 350], [2830, 300]], [[370, 1700], [900, 1800], [1500, 1850], [2200, 1750], [2830, 1640]]],
+    chemins: [[[490, 1580], [700, 1450], [1000, 1250], [1250, 700], [1700, 350], [2300, 350], [2710, 420]], [[490, 1580], [900, 1800], [1500, 1850], [2200, 1750], [2730, 1640]]],
     deco: { fleurs: 170, fleursBlanches: 80, buisson: 34, bouleau: 16, pierres: 18, champi: 8 } },
   foret_brulee: { herbe: '#3e3a33', eau: '#2b3638', roche: ['#3d3936', '#55504a'], rive: '#1d1915', cendres: true, braisesCentre: [1600, 1000],
     taches: { couleurs: ['rgba(30,24,18,.14)', 'rgba(120,110,95,.18)', 'rgba(110,50,20,.14)', 'rgba(80,110,50,.16)'], nombre: 40 },
-    chemins: [[[370, 1700], [700, 1560], [950, 1430], [1250, 1300], [1600, 1250], [1950, 1150], [2300, 900], [2600, 600], [2830, 300]], [[370, 1700], [600, 1250], [900, 900], [1190, 545], [1700, 360], [2300, 330], [2830, 300]]],
+    chemins: [[[490, 1580], [700, 1560], [950, 1430], [1250, 1300], [1600, 1250], [1950, 1150], [2300, 900], [2600, 600], [2710, 420]], [[490, 1580], [600, 1250], [900, 900], [1190, 545], [1700, 360], [2300, 330], [2710, 420]]],
     deco: { arbreBrule: 34, tronc: 22, braises: 20, cendre: 40, souche: 20, pousse: 26, pierres: 16, herbeSeche: 20 } },
   marais: { herbe: '#4c5c38', eau: '#3a5c56', roche: ['#76746a', '#8c8a80'], rive: '#3a3524',
     taches: { couleurs: ['rgba(60,52,32,.28)', 'rgba(70,95,60,.22)', 'rgba(30,40,25,.2)'], nombre: 34 },
-    chemins: [[[370, 1700], [650, 1420], [900, 1280], [950, 1000], [1000, 800], [1350, 780], [1700, 700], [2100, 900], [2500, 600], [2820, 330]]],
+    chemins: [[[490, 1580], [650, 1420], [900, 1280], [950, 1000], [1000, 800], [1350, 780], [1700, 700], [2100, 900], [2500, 600], [2820, 330]]],
     deco: { roseaux: 90, nenuphar: 26, fougere: 30, souche: 12, fleursBlanches: 30, flaque: 18 } },
   lac: { herbe: '#5b6c3a', eau: '#2f6070', roche: ['#85806f', '#9c9685'], rive: '#a8936a', sable: true,
     taches: { couleurs: ['rgba(140,150,70,.18)', 'rgba(60,80,35,.18)'], nombre: 28 },
-    chemins: [[[370, 1700], [700, 1500], [1000, 1150], [800, 600], [1300, 300], [2000, 400], [2600, 300]], [[370, 1700], [900, 1750], [1500, 1850], [2050, 1700], [2500, 1450], [3000, 1300]]],
+    chemins: [[[490, 1580], [700, 1500], [1000, 1150], [800, 600], [1300, 300], [2000, 400], [2600, 300]], [[490, 1580], [900, 1750], [1500, 1850], [2050, 1700], [2500, 1450], [3000, 1300]]],
     deco: { fleurs: 90, roseaux: 50, nenuphar: 22, buisson: 30, pierres: 25, bouleau: 14 } },
   ronces: { herbe: '#4c5233', eau: '#32505a', roche: ['#6f6a62', '#85807a'], rive: '#352f24',
     taches: { couleurs: ['rgba(80,40,30,.18)', 'rgba(25,30,18,.24)', 'rgba(90,80,55,.18)'], nombre: 32 },
-    chemins: [[[370, 1700], [900, 1550], [1400, 1100], [1950, 1350], [2400, 1250], [2840, 1150], [2850, 800], [2880, 330]], [[370, 1700], [500, 900], [600, 600], [1000, 500], [1700, 450], [2350, 550], [2880, 330]]],
+    chemins: [[[490, 1580], [900, 1550], [1400, 1100], [1950, 1350], [2400, 1250], [2840, 1150], [2850, 800], [2880, 330]], [[490, 1580], [500, 900], [600, 600], [1000, 500], [1700, 450], [2350, 550], [2880, 330]]],
     deco: { ronce: 70, arbreMort: 14, os: 10, souche: 22, champi: 14, pierres: 25 }, rouge: [2700, 500, 700] },
   coeur: { herbe: '#45573a', eau: '#2e5660', roche: ['#7a7c72', '#90928a'], rive: '#33301f',
     taches: { couleurs: ['rgba(70,110,60,.22)', 'rgba(20,30,18,.26)'], nombre: 34 },
-    chemins: [[[370, 1700], [800, 1450], [1150, 1200], [1450, 1150], [1800, 1050], [2300, 820], [2700, 600], [2830, 300]]],
+    chemins: [[[490, 1580], [800, 1450], [1150, 1200], [1450, 1150], [1800, 1050], [2300, 820], [2700, 600], [2710, 420]]],
     deco: { fougere: 90, champi: 34, souche: 16, mousse: 26, fleursBlanches: 20 }, cercles: [[2300, 820, 150], [700, 1400, 60], [2050, 1450, 55]] },
   citadelle: { herbe: '#48452f', eau: '#2c4448', roche: ['#5f5a55', '#77726b'], rive: '#2c2720',
     taches: { couleurs: ['rgba(30,26,22,.3)', 'rgba(90,40,28,.18)', 'rgba(110,100,85,.15)'], nombre: 36 },
-    chemins: [[[370, 1700], [800, 1600], [1350, 1550], [1650, 1250], [1700, 1000], [1700, 700], [1700, 220]]],
+    chemins: [[[490, 1580], [800, 1600], [1350, 1550], [1650, 1250], [1700, 1000], [1700, 700], [1700, 220]]],
     deco: { ronce: 60, arbreMort: 22, os: 22, braises: 18, souche: 22, pierres: 20 }, rouge: [1700, 400, 800] }
 };
 const ambiance = () => AMBIANCES[carteActive] || AMBIANCES.clairiere;
@@ -901,6 +901,24 @@ for (const [cle, C] of Object.entries(CARTES)) {
 // Décors retirés près des bastions décalés (23/12/2026) : rochers et étangs trop proches du bastion (x, y d'origine)
 const DECORS_RETIRES = { lac: [[2800, 300], [400, 450], [2700, 1600]], citadelle: [[400, 400]], marais: [[2890, 1050], [2700, 1640]], coeur: [[2890, 1700]] };
 for (const [cle, pts] of Object.entries(DECORS_RETIRES)) CARTES[cle].obstacles = CARTES[cle].obstacles.filter(o => !pts.some(([x, y]) => o.x === x && o.y === y));
+// Bosquets collés aux bastions ou aux camps de départ (bases décalées le 23/12/2026) : poussés, par paires symétriques, à la place libre la plus proche
+for (const C of Object.values(CARTES)) {
+  if (!C.escarmouche) continue;
+  const bats = Object.values(CONFIG.multi.sites).flatMap(([x, y, sx, sy]) => [[x, y, 58], [x + 190 * sx, y + 60 * sy, 38]]);
+  const colle = (x, y, m) => bats.some(([bx, by, h]) => Math.hypot(Math.max(Math.abs(x - bx) - h, 0), Math.max(Math.abs(y - by) - h, 0)) < m);
+  const relief = (C.reliefs || []).concat(C.passerelles || []);
+  for (const g of C.gisements) {
+    if (!colle(g[0], g[1], 45)) continue;
+    const m = miroir(g[0], g[1]), j = C.gisements.find(q => q !== g && Math.abs(q[0] - m.x) < 3 && Math.abs(q[1] - m.y) < 3);
+    const ok = (x, y) => x > BX0 + 50 && x < BX1 - 50 && y > BY0 + 50 && y < BY1 - 50 && !colle(x, y, 60) && !C.obstacles.some(o => Math.hypot(o.x - x, o.y - y) < o.r + 50)
+      && !relief.some(z => Math.hypot(z.x - x, z.y - y) < z.r + 45) && !C.gisements.some(q => q !== g && q !== j && Math.hypot(q[0] - x, q[1] - y) < 60);
+    boucle: for (let r = 20; r <= 300; r += 20) for (let k = 0; k < 16; k++) {
+      const x = Math.round(g[0] + Math.cos(k * Math.PI / 8) * r), y = Math.round(g[1] + Math.sin(k * Math.PI / 8) * r), n = miroir(x, y);
+      if (!ok(x, y) || (j && !ok(n.x, n.y))) continue;
+      g[0] = x; g[1] = y; if (j) { j[0] = n.x; j[1] = n.y; } break boucle;
+    }
+  }
+}
 let carteActive = 'clairiere';
 // Hauteur (en pixels à l'écran) d'une colline au point (x, y) : bosse douce en cosinus, bord un peu irrégulier. 0 hors des collines.
 function hauteurColline(z, x, y) {

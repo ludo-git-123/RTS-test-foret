@@ -60,7 +60,7 @@ function phaseBoss(u) {
 function placerTresors() {
   const T = CONFIG.tresors, liste = [...Array(T.coffres).fill('coffre'), ...Array(T.ruches).fill('ruche'), ...Array(T.runes).fill('rune')];
   let g = 777 + (etat.mode.mission || 0) * 131 + Math.floor(Math.random() * 1000); const h = () => (g = (g * 16807) % 2147483647) / 2147483647;
-  const qg = etat.batiments.find(b => b.camp === 'bleu' && b.type === 'qg') || { x: 370, y: 1700 };
+  const qg = etat.batiments.find(b => b.camp === 'bleu' && b.type === 'qg') || { x: 490, y: 1580 };
   etat.tresors = [];
   for (const type of liste) for (let essai = 0; essai < 300; essai++) {
     const x = BX0 + 80 + h() * (BX1 - BX0 - 160), y = BY0 + 80 + h() * (BY1 - BY0 - 160);

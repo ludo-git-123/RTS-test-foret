@@ -130,7 +130,7 @@ function demarrerMulti(mode, P) {
   const propre = (slot, e) => { if (slot.humain) e.j = slot.j; else e.f = slot.f; return e; };
   const pt = (slot, dx, dy) => { const [x, y, sx, sy] = M.sites[slot.site]; return { x: x + dx * sx, y: y + dy * sy }; };
   for (const s of etat.joueurs) {
-    const q = pt(s, 0, 0), c = pt(s, 260, 60);
+    const q = pt(s, 0, 0), c = pt(s, 190, 60);
     etat.batiments.push(propre(s, creerBatiment(s.camp, 'qg', q.x, q.y)), propre(s, creerBatiment(s.camp, 'caserne', c.x, c.y)));
   }
   construireGrille();
@@ -174,19 +174,19 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
   else {
     const pos = { bleu: (x, y) => ({ x, y }), rouge: miroir };
     for (const camp of ['bleu', 'rouge']) {
-      const q = pos[camp](370, 1700), c = pos[camp](560, 1760);
+      const q = pos[camp](490, 1580), c = pos[camp](680, 1640);
       etat.batiments.push(creerBatiment(camp, 'qg', q.x, q.y), creerBatiment(camp, 'caserne', c.x, c.y));
     }
     construireGrille();
     for (const camp of ['bleu', 'rouge']) {
       for (let i = 0; i < 4 + (camp === 'rouge' ? IA().castorsDepart || 0 : 0); i++) { // castorsDepart : castors en plus pour le bot (Dur)
-        const p = pos[camp](220 + i * 45, 1600);
+        const p = pos[camp](340 + i * 45, 1480);
         const u = creerUnite(camp, 'ouvrier', p.x, p.y);
         etat.unites.push(u);
         envoyerRecolter(u, noeudLePlusProche(u.x, u.y));
       }
       for (let i = 0; i < 3; i++) { // 3 lynx de chaque côté (pas de héros en escarmouche)
-        const p = pos[camp](450 + i * 40, 1640);
+        const p = pos[camp](570 + i * 40, 1500);
         etat.unites.push(creerUnite(camp, 'soldat', p.x, p.y));
       }
     }
@@ -211,11 +211,11 @@ function nouvellePartie(mode = { type: 'escarmouche', difficulte: 'moyen' }) {
   }
   if (mode.type === 'escarmouche' && mode.coop && CONFIG.coop.escarmouche.ordis >= 2) { // deuxième clan des Ronces, en bas à droite, avec son propre ordi et son bois (coop, et cartes à deux ennemis même en solo)
     for (const e of [...etat.unites, ...etat.batiments]) if (e.camp === 'rouge') e.f = 1;
-    etat.batiments.push(Object.assign(creerBatiment('rouge', 'qg', 2830, 1640), { f: 2 }), Object.assign(creerBatiment('rouge', 'caserne', 2640, 1760), { f: 2 }));
+    etat.batiments.push(Object.assign(creerBatiment('rouge', 'qg', 2730, 1640), { f: 2 }), Object.assign(creerBatiment('rouge', 'caserne', 2540, 1700), { f: 2 }));
     if (!CARTES[etat.carte].deuxOrdis) for (const [x, y, q] of [[2960, 1400, 1200], [2840, 1420, 1200]]) etat.noeuds.push(creerNoeud(x, y, q)); // (les cartes à deux ennemis ont déjà ces bosquets)
     construireGrille();
-    for (let i = 0; i < 4; i++) { const u = creerUnite('rouge', 'ouvrier', 2780 + i * 45, 1520); u.f = 2; etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
-    for (let i = 0; i < 3; i++) { const u = creerUnite('rouge', 'soldat', 2600 + i * 40, 1620); u.f = 2; etat.unites.push(u); }
+    for (let i = 0; i < 4; i++) { const u = creerUnite('rouge', 'ouvrier', 2680 + i * 45, 1530); u.f = 2; etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
+    for (let i = 0; i < 3; i++) { const u = creerUnite('rouge', 'soldat', 2500 + i * 40, 1580); u.f = 2; etat.unites.push(u); }
     etat.ia2 = { ...etat.ia, chrono: etat.ia.chrono + CONFIG.coop.escarmouche.decalage2, reflexion: .25 };
     etat.bois2 = etat.cristaux.rouge;
   }

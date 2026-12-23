@@ -31,7 +31,7 @@ function poserRoncesAlea(n, cx, cy, rmin, rmax) { // n buissons autour de (cx, c
 }
 const dire = (qui, texte) => parler(qui, texte); // paroles en mission : cartouche avec le médaillon de celui qui parle (dialogues.js)
 function departLac(boisCastors = 6) { // base du Lac et castors qui coupent
-  for (let i = 0; i < boisCastors; i++) { const u = creerUnite('bleu', 'ouvrier', 200 + i * 40, 1600); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
+  for (let i = 0; i < boisCastors; i++) { const u = creerUnite('bleu', 'ouvrier', 320 + i * 40, 1480); etat.unites.push(u); envoyerRecolter(u, noeudLePlusProche(u.x, u.y)); }
 }
 
 // =====================================================================
@@ -50,7 +50,7 @@ const MISSION_1 = {
     if (e === 1) return { cibles: mes.slice(0, 2).map(u => ({ x: u.x, y: u.y - 30, txt: 'Clique ici' })) };
     if (e === 2) return { cibles: [{ x: 900, y: 1640, txt: 'Clic droit ici', sol: true }] };
     if (e === 3) { const q = bat('bleu', 'qg'); return { cibles: q ? [{ x: q.x, y: q.y - 60, txt: '1) Clique le bastion' }] : [], boutons: ['[data-prod="ouvrier"]'] }; }
-    if (e === 4) { const c = etat.unites.find(u => u.camp === 'bleu' && u.type === 'ouvrier'); return placement ? { cibles: [{ x: 330, y: 1480, txt: 'Clique ici pour le poser', sol: true }] } : { cibles: c ? [{ x: c.x, y: c.y - 30, txt: '1) Sélectionne un castor' }] : [], boutons: ['[data-construire="habitat"]'] }; }
+    if (e === 4) { const c = etat.unites.find(u => u.camp === 'bleu' && u.type === 'ouvrier'); return placement ? { cibles: [{ x: 600, y: 1410, txt: 'Clique ici pour le poser', sol: true }] } : { cibles: c ? [{ x: c.x, y: c.y - 30, txt: '1) Sélectionne un castor' }] : [], boutons: ['[data-construire="habitat"]'] }; }
     if (e === 5) { const r = etat.noeuds.filter(n => n.ronce); return { cibles: r.slice(0, 1).map(n => ({ x: n.x, y: n.y - 30, txt: 'Clic droit avec des castors' })) }; }
     if (e === 6) { const q = bat('bleu', 'caserne'); return { cibles: q ? [{ x: q.x, y: q.y - 70, txt: '1) Clique le Camp' }] : [], boutons: ['[data-prod="soldat"]'] }; }
     if (e === 7) { const q = bat('rouge', 'caserne'); return { cibles: q ? [{ x: q.x, y: q.y - 70, txt: 'Attaque ici !' }] : [] }; }
@@ -64,7 +64,7 @@ const MISSION_1 = {
       get aide() { return rpgActif() ? 'Clic gauche dessus (ou glisse pour l’encadrer). Touche H pour revenir au bastion si tu es perdu.' : 'Clic gauche maintenu et glisse pour les encadrer tous les deux. Touche H pour revenir au bastion si tu es perdu.'; },
       fini: () => etat.unites.filter(u => u.sel && u.camp === 'bleu' && u.type !== 'ouvrier').length >= (rpgActif() ? 1 : 2) },
     { texte: 'Déplace ta troupe', aide: 'Clic droit sur le sol pour les envoyer.',
-      fini: () => etat.unites.some(u => u.camp === 'bleu' && u.type !== 'ouvrier' && Math.hypot(u.x - 470, u.y - 1640) > 150) },
+      fini: () => etat.unites.some(u => u.camp === 'bleu' && u.type !== 'ouvrier' && Math.hypot(u.x - 590, u.y - 1520) > 150) },
     { texte: 'Entraîne un castor', aide: 'Clique sur le bastion, puis touche C (ou son bouton en bas).',
       progres: () => `${Math.min(4, nbDe('bleu', 'ouvrier'))} / 4`, fini: () => nbDe('bleu', 'ouvrier') >= 4 },
     { texte: 'Construis un terrier', aide: 'Il faut construire un bâtiment « Terrier » (il loge 10 animaux de plus). Sélectionne un castor, clique sur le bouton « Terrier » en bas (ou touche T), puis clique sur un endroit libre de la carte. Plusieurs castors construisent plus vite : clic droit sur le chantier.',
@@ -81,13 +81,13 @@ const MISSION_1 = {
 function preparerMission1() {
   etat.mission = { numero: 1, etape: 0, demarre: false, ronces0: 0 };
   etat.cristaux = { bleu: 175, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640));
   etat.batiments.push(creerBatiment('rouge', 'caserne', 2820, 330)); // l'avant-poste ensorcelé : sans tour ni économie
   construireGrille();
   for (const [x, y] of [[760, 1430], [815, 1490], [770, 1550]]) poserRonce(x, y); // trois buissons de ronces à couper près du bastion
   etat.mission.ronces0 = nbRonces(); construireGrille();
   departLac(3);
-  etat.unites.push(creerUnite('bleu', 'soldat', 470, 1640));
+  etat.unites.push(creerUnite('bleu', 'soldat', 590, 1520));
   for (const [t, x, y] of [['soldat', 2720, 560], ['soldat', 2780, 540]]) etat.unites.push(creerUnite('rouge', t, x, y));
 }
 
@@ -149,10 +149,10 @@ const MISSION_2 = {
 function preparerMission2() {
   etat.mission = { numero: 2, etape: 0, demarre: false, temps: 0, vague: 0, chef: null, prochaineRonce: 45, evt: 0 };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640), creerBatiment('bleu', 'habitat', 780, 1460));
   construireGrille();
   departLac(6);
-  for (const [t, x, y] of [['soldat', 600, 1480], ['soldat', 640, 1480], ['tireur', 620, 1440]]) etat.unites.push(creerUnite('bleu', t, x, y));
+  for (const [t, x, y] of [['soldat', 720, 1360], ['soldat', 760, 1360], ['tireur', 740, 1320]]) etat.unites.push(creerUnite('bleu', t, x, y));
 }
 const CASTORS_2 = { x: 2350, y: 1180, t: 175 }; // le bosquet de l'est où des castors se font attaquer
 function majCastors2(m) {
@@ -169,7 +169,7 @@ function majCastors2(m) {
 // Composition d'une vague (mission 2) : « 9 animaux (5 lynx, 2 porcs-épics, 2 ours) », avec les vrais nombres de la partie
 function compoVague2(v) {
   const m = etat.mission, t0 = m.temps; m.temps = Math.max(t0, tVague(v.t)); // les effectifs dépendent du moment où la vague arrive
-  const parts = Object.entries(v.unites).map(([t, n]) => [t, renforts(n)]).filter(([, n]) => n > 0); m.temps = t0;
+  const parts = Object.entries(v.unites).map(([t, n]) => [t, renforts(n) - (t === 'soldat' ? 1 : 0)]).filter(([, n]) => n > 0); m.temps = t0;
   const total = parts.reduce((s, [, n]) => s + n, 0);
   const nom = (t, n) => { const T = CONFIG.unites[t]; return `${n} ${(n > 1 ? T.pluriel : T.nom).toLowerCase()}`; };
   return `${total} animaux (${parts.map(([t, n]) => nom(t, n)).join(', ')})${v.chef ? ' + Miel-de-Guerre' : ''}`;
@@ -299,12 +299,12 @@ const MISSION_3 = {
 function preparerMission3() {
   etat.mission = { numero: 3, etape: 0, demarre: false, temps: 0, vague: 0, prochaine: Infinity, alarmes: 0, silences: 0, mere: null, racines: [], postes: [] };
   etat.cristaux = { bleu: 0, rouge: 0 }; // aucun bois : on ne construit pas dans cette mission
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700)); // le bastion reste là-bas (le héros y revient s'il tombe)
-  etat.batiments.push(creerBatiment('bleu', 'tour', 430, 1545), creerBatiment('bleu', 'tour', 420, 1600), creerBatiment('bleu', 'tour', 470, 1640), creerBatiment('bleu', 'tour', 480, 1700)); // 4 tours de guet côté nord-est du bastion (23/12/2026)
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580)); // le bastion reste là-bas (le héros y revient s'il tombe)
+  etat.batiments.push(creerBatiment('bleu', 'tour', 520, 1413), creerBatiment('bleu', 'tour', 588, 1441), creerBatiment('bleu', 'tour', 637, 1495), creerBatiment('bleu', 'tour', 659, 1565)); // 4 tours de guet côté nord-est du bastion (23/12/2026)
   construireGrille();
   for (const y of MUR_3.ys) poserRonce(MUR_3.x, y);
   construireGrille();
-  [['soldat', 640, 1560], ['soldat', 680, 1560], ['soldat', 720, 1560], ['tireur', 640, 1620], ['tireur', 680, 1620], ['tireur', 720, 1620], ['tank', 780, 1600], ['tank', 820, 1600]] /* 21/12 : 1 lynx et 1 porc-épic en moins */
+  [['soldat', 760, 1440], ['soldat', 800, 1440], ['soldat', 840, 1440], ['tireur', 760, 1500], ['tireur', 800, 1500], ['tireur', 840, 1500], ['tank', 900, 1480], ['tank', 940, 1480]] /* 21/12 : 1 lynx et 1 porc-épic en moins */
     .forEach(([t, x, y]) => { const u = creerUnite('bleu', t, x, y); u.commando = true; etat.unites.push(u); });
   const mere = creerBoss('rouge', 'mereRonce', MERE_3.x, MERE_3.y); etat.unites.push(mere); etat.mission.mere = mere.id;
   for (const p of RACINES_3) { const r = creerBoss('rouge', 'racine', p.x, p.y); etat.unites.push(r); etat.mission.racines.push(r.id); }
@@ -383,12 +383,12 @@ const MISSION_4 = {
 function preparerMission4() {
   etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], recit: [], heros: null, boss: null, convoi: [] };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640));
   construireGrille();
   departLac(5);
-  for (const [t, x, y] of [['soldat', 560, 1500], ['soldat', 600, 1500], ['tireur', 560, 1450], ['tireur', 610, 1450], ['tank', 720, 1450]]) etat.unites.push(creerUnite('bleu', t, x, y));
-  const h = creerBoss('bleu', 'piqueCendre', 480, 1530); etat.unites.push(h); etat.mission.heros = h.id;
-  for (let i = 0; i < 4; i++) { const b = creerUnite('bleu', 'ouvrier', 430 + (i % 2) * 36, 1580 + Math.floor(i / 2) * 36); b.nom = 'Blessé'; b.passif = true; b.tache = null; b.kVit = .8; b.pv = b.pvMax = Math.round(b.pv * 1.5); etat.unites.push(b); etat.mission.convoi.push(b.id); } // le convoi de blessés
+  for (const [t, x, y] of [['soldat', 680, 1380], ['soldat', 720, 1380], ['tireur', 680, 1330], ['tireur', 730, 1330], ['tank', 840, 1330]]) etat.unites.push(creerUnite('bleu', t, x, y));
+  const h = creerBoss('bleu', 'piqueCendre', 600, 1410); etat.unites.push(h); etat.mission.heros = h.id;
+  for (let i = 0; i < 4; i++) { const b = creerUnite('bleu', 'ouvrier', 550 + (i % 2) * 36, 1460 + Math.floor(i / 2) * 36); b.nom = 'Blessé'; b.passif = true; b.tache = null; b.kVit = .8; b.pv = b.pvMax = Math.round(b.pv * 1.5); etat.unites.push(b); etat.mission.convoi.push(b.id); } // le convoi de blessés
   lancerGroupe({ soldat: 3, tireur: 2, tank: 1 }, 2420, 880, false);
   const b = creerBoss('rouge', 'machefer', 2400, 790); etat.unites.push(b); etat.mission.boss = b.id;
 }
@@ -447,13 +447,13 @@ const MISSION_5 = {
 function preparerMission5() {
   etat.mission = { numero: 5, etape: 0, demarre: false, temps: 0, vague: 0, prochaine: tVague(VAGUES_5.premiere), boss: null };
   etat.cristaux = { bleu: 225, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'habitat', 660, 1580), creerBatiment('bleu', 'forge', 500, 1560));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640), creerBatiment('bleu', 'habitat', 780, 1460), creerBatiment('bleu', 'forge', 620, 1440));
   construireGrille();
   departLac(6);
-  for (const [t, x, y] of [['soldat', 640, 1440], ['soldat', 680, 1440], ['tireur', 640, 1400], ['tireur', 690, 1400], ['tank', 800, 1400]]) etat.unites.push(creerUnite('bleu', t, x, y));
+  for (const [t, x, y] of [['soldat', 760, 1320], ['soldat', 800, 1320], ['tireur', 760, 1280], ['tireur', 810, 1280], ['tank', 920, 1280]]) etat.unites.push(creerUnite('bleu', t, x, y));
   lancerGroupe({ soldat: 3, tireur: 2, ratel: 1 }, 2740, 480, false); // garde de Prince Pustule (avec un glouton ensorcelé)
   const b = creerBoss('rouge', 'gueuleDeVase', 2800, 400); etat.unites.push(b); etat.mission.boss = b.id;
-  etat.unites.push(creerBoss('bleu', 'piqueCendre', 480, 1530)); // Pique-Fesses vous a mené jusqu'au marais : il combat avec toi
+  etat.unites.push(creerBoss('bleu', 'piqueCendre', 600, 1410)); // Pique-Fesses vous a mené jusqu'au marais : il combat avec toi
 }
 
 // =====================================================================
@@ -512,13 +512,13 @@ const MISSION_6 = {
 function preparerMission6() {
   etat.mission = { numero: 6, etape: 0, demarre: false, temps: 0, prochaine: tVague(CF_6.premiere), tpDans: CF_6.tp, coeurs: [], boss: null };
   etat.cristaux = { bleu: 400, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
-  etat.batiments.push(creerBatiment('bleu', 'qg', 370, 1700), creerBatiment('bleu', 'caserne', 560, 1760), creerBatiment('bleu', 'usine', 760, 1700),
-    creerBatiment('bleu', 'habitat', 660, 1560), creerBatiment('bleu', 'habitat', 370, 1805), creerBatiment('bleu', 'forge', 500, 1560));
+  etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640), creerBatiment('bleu', 'usine', 880, 1580),
+    creerBatiment('bleu', 'habitat', 780, 1440), creerBatiment('bleu', 'habitat', 490, 1685), creerBatiment('bleu', 'forge', 620, 1440));
   construireGrille();
   departLac(6);
-  for (const [t, x, y] of [['soldat', 640, 1420], ['soldat', 680, 1420], ['tireur', 640, 1380], ['tireur', 690, 1380], ['tireur', 740, 1380]]) etat.unites.push(creerUnite('bleu', t, x, y));
-  for (const [cle, x, y] of [['grondebois', 820, 1420], ['machefer', 880, 1380]]) { const a = creerBoss('bleu', cle, x, y); a.libere = true; etat.unites.push(a); } // les boss libérés se battent avec toi
-  etat.unites.push(creerBoss('bleu', 'piqueCendre', 760, 1460)); // Pique-Fesses vient aussi : il veut demander pardon à Mamie Venin
+  for (const [t, x, y] of [['soldat', 760, 1300], ['soldat', 800, 1300], ['tireur', 760, 1260], ['tireur', 810, 1260], ['tireur', 860, 1260]]) etat.unites.push(creerUnite('bleu', t, x, y));
+  for (const [cle, x, y] of [['grondebois', 940, 1300], ['machefer', 1000, 1260]]) { const a = creerBoss('bleu', cle, x, y); a.libere = true; etat.unites.push(a); } // les boss libérés se battent avec toi
+  etat.unites.push(creerBoss('bleu', 'piqueCendre', 880, 1340)); // Pique-Fesses vient aussi : il veut demander pardon à Mamie Venin
   for (const p of COEURS_6) { const c = creerBoss('rouge', 'coeurRonce', p.x, p.y); etat.unites.push(c); etat.mission.coeurs.push(c.id); }
   lancerGroupe({ soldat: 4, tireur: 3, tank: 2, ratel: 1 }, 1700, 400, false);
   const b = creerBoss('rouge', 'ecailleNoire', REPAIRE_6.x, REPAIRE_6.y); etat.unites.push(b); etat.mission.boss = b.id;
