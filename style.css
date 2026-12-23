@@ -72,7 +72,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #stats-fin b{color:var(--or)}
 .heros-rpg{box-sizing:border-box;max-width:400px;border:1px solid var(--bord);background:rgba(0,0,0,.18);padding:8px 12px;margin:0 auto 12px;text-align:left}
 .heros-rpg h3{margin:0 0 4px;font:700 14px "Cinzel",serif;color:var(--or)}
-.heros-rpg .points{float:right;font-weight:700;color:var(--or)}
+.heros-rpg .points{float:right;margin-left:12px;font-weight:700;color:var(--or)}
 .heros-rpg label{display:flex;gap:8px;align-items:center;margin:0 0 4px;color:var(--muted);font-size:13px}
 .heros-rpg input{flex:1;min-width:0;min-height:28px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);padding:0 8px;font:inherit}
 .heros-rpg .stat{display:grid;grid-template-columns:46px minmax(0,1fr) auto 28px 28px;gap:6px;align-items:center;margin:3px 0;font-size:13px}

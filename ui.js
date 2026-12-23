@@ -189,7 +189,7 @@ function ajusterHeros() { // plus de points dépensés que gagnés (ex. réglage
 function majPanneauHeros() {
   ajusterHeros();
   const p = document.getElementById('heros-rpg'); if (p) { p.hidden = !CONFIG.campagne.rpg.actif; if (!p.contains(document.activeElement) || !document.activeElement.classList.contains('nom-heros')) p.innerHTML = panneauHeros(true); }
-  const f = document.getElementById('fin-heros'); if (f && !f.hidden) f.innerHTML = panneauHeros(false, `${nomHeros()} gagne en puissance !`);
+  const f = document.getElementById('fin-heros'); if (f && !f.hidden) f.innerHTML = panneauHeros(false, `${nomHeros()} progresse !`);
 }
 for (const id of ['heros-rpg', 'fin-heros']) {
   const el = document.getElementById(id);
