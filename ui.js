@@ -269,6 +269,15 @@ function barreVieHTML(pv, max) {
 }
 
 // --- Fiches de statistiques ---
+// Minuteur : 125 → « 2:05 » (temps écoulé arrondi en dessous, compte à rebours au-dessus)
+const mmss = (s, ecoule) => { s = Math.max(0, ecoule ? Math.floor(s) : Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function avantVague() { // secondes avant la prochaine vague de la mission, ou null
+  const m = etat.mission; if (!m) return null;
+  if (m.numero === 2) { const v = prochaineVague2(); return v ? tVague(v.t) - m.temps : null; }
+  if (typeof m.prochaine !== 'number' || !isFinite(m.prochaine)) return null;
+  return (m.numero === 5 || m.numero === 6) && !bossVivant(m.boss) ? null : m.prochaine - m.temps;
+}
+const numeroVague = () => { const m = etat.mission; return m && m.numero === 2 ? `${m.vague + 1} / ${VAGUES_2.length}` : m && m.numero === 4 ? `${m.embuscades.length + 1} / ${EMBUSCADES_4.length}` : ''; };
 function etatUnite(u) {
   const t = u.tache;
   if (t) return { aller: 'Part couper du bois', recolte: 'Abat un arbre', retour: `Rapporte ${u.charge} bois`, construire: 'Bâtit', reparer: 'Répare' }[t.etat];
@@ -345,6 +354,11 @@ function majInterface(dt) {
   }
   const ia = etat.ia, enVague = etat.unites.some(u => u.camp === 'rouge' && u.vague);
   const E = etat.mission && mission() && mission().etapes[etat.mission.etape];
+  { // minuteur en haut à droite : temps de jeu, et prochaine vague quand son heure est connue
+    const s = avantVague(), n = numeroVague(), v = s == null ? '' : `${n ? 'Vague ' + n : 'Prochaine vague'} dans ${mmss(s)}`, el = $('min-vague');
+    $('min-temps').textContent = mmss(etat.temps, true); if (el.textContent !== v) { el.textContent = v; el.hidden = !v; }
+    $('minuteur').classList.toggle('proche', s != null && s <= 10);
+  }
   { const M = mission(), t = M ? `Mission ${M.numero} · ${M.titre}` : '', nm = $('nom-mission'); if (nm.textContent !== t) { nm.textContent = t; nm.hidden = !t; } } // nom de la mission, en petit en haut à gauche
   $('ia').classList.toggle('objectif', !!E);
   if (E) { // campagne : objectif en cours

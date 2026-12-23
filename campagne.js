@@ -325,10 +325,11 @@ function preparerMission3() {
 // MISSION 4 — La Pierre-Levée (escorte de Pique-Fesses ; le Glouton Boulimique, libéré : le glouton est débloqué)
 // =====================================================================
 const POINTS_4 = { gue: { x: 1450, y: 1150, nom: 'le Gué des Saules' }, pierre: { x: 2300, y: 820, nom: 'la Pierre-Levée' } };
-const EMBUSCADES_4 = [
-  { x: 1050, y: 1350, rayon: 180, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }, // 1re embuscade renforcée, avec un ours (20/12/2026 : était 3 lynx, 2 porcs-épics)
-  { x: 1450, y: 1150, rayon: 260, depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
-  { x: 1900, y: 1000, rayon: 300, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } }
+// 23/12/2026 : les 3 vagues arrivent à heure fixe (t = secondes de mission), plus selon la marche de Pique-Fesses
+const EMBUSCADES_4 = [ // de la plus petite à la plus grosse
+  { t: 120, depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
+  { t: 200, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } },
+  { t: 280, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }
 ];
 // Pique-Fesses raconte l'exil en marchant (une ligne à chaque étape du chemin)
 const RECIT_4 = [
@@ -338,14 +339,15 @@ const RECIT_4 = [
   { x: 1900, y: 1000, rayon: 320, texte: 'Elle a juré de se venger. Je n’ai jamais voulu croire que les ronces venaient d’elle…' },
   { x: 2300, y: 820,  rayon: 420, texte: 'La Pierre-Levée. Ici se tenaient les conseils des clans. Prépare-toi : quelqu’un la garde.' }
 ];
-// 23/12/2026 : annonce de la prochaine embuscade, avec le nombre d'animaux
-const prochaineEmbuscade4 = () => { const i = EMBUSCADES_4.findIndex((_, k) => !etat.mission.embuscades.includes(k)); return i < 0 ? 'Plus d’embuscade sur la route.' : `Prochaine embuscade (${etat.mission.embuscades.length + 1} / ${EMBUSCADES_4.length}) : ${compoGroupe(EMBUSCADES_4[i].unites)}, quand Pique-Fesses aura avancé d’environ ${Math.max(1, Math.ceil((distHeros(EMBUSCADES_4[i]) - EMBUSCADES_4[i].rayon) / 10))} pas.`; };
+// Effectifs de la vague n° i au moment où elle arrivera (ils dépendent du temps), et annonce de la prochaine vague
+const compoVague4 = i => { const m = etat.mission, t0 = m.temps; m.temps = Math.max(t0, m.prochaine || 0); const c = compoGroupe(EMBUSCADES_4[i].unites); m.temps = t0; return c; };
+const prochaineEmbuscade4 = () => { const m = etat.mission, i = m.embuscades.length; return i >= EMBUSCADES_4.length ? 'Plus de vague à venir.' : `Vague ${i + 1} / ${EMBUSCADES_4.length} dans ${mmss(m.prochaine - m.temps)} : ${compoVague4(i)}.`; };
 const herosVivant = () => trouver(etat.mission.heros);
 const distHeros = p => { const h = herosVivant(); return h ? Math.hypot(h.x - p.x, h.y - p.y) : Infinity; };
 const MISSION_4 = {
   numero: 4, carte: 'coeur', preparer: () => preparerMission4(),
   titre: 'L’Escorte de Pique-Fesses', genre: 'Escorte', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
-  briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés tendront des embuscades. S’il tombe, tout est perdu.",
+  briefing: "Pique-Fesses connaît le chemin du repaire de Mamie Venin, par le Gué des Saules et la Pierre-Levée. En route, il raconte : il y a vingt hivers, la vipère a empoisonné leur chef, et c’est lui qui l’a chassée. Escorte-le : les ensorcelés attaqueront en trois vagues. S’il tombe, tout est perdu.",
   victoire: "Le Glouton Boulimique, qui gardait la Pierre-Levée, se réveille du sortilège. Il n’a peur de rien et veut se venger de la vipère. Les gloutons peuvent désormais rejoindre ton clan. Au-delà de la pierre commence le Marais de l’Exil…",
   defaite: 'Pique-Fesses est tombé. La campagne s’arrête ici… pour cette fois.',
   perdu: () => !herosVivant(),
@@ -353,12 +355,14 @@ const MISSION_4 = {
   maj: dt => {
     const m = etat.mission; m.temps += dt;
     if (m.convoi) { for (const u of etat.unites) if (m.convoi.includes(u.id)) { u.passif = false; u.kVit = 1; u.nom = 'Copeau'; envoyerRecolter(u, noeudProchain(u)); } delete m.convoi; } // ancienne sauvegarde : les blessés du convoi (supprimé le 23/12/2026) deviennent des castors normaux
-    EMBUSCADES_4.forEach((E, i) => {
-      if (m.embuscades.includes(i) || distHeros(E) > E.rayon) return;
+    const E = EMBUSCADES_4[m.embuscades.length];
+    if (E && m.prochaine == null) m.prochaine = Math.max(E.t, m.temps + 30); // ancienne sauvegarde : pas de vagues en rafale
+    if (E && m.temps >= m.prochaine) { // une vague arrive
       const compo = compoGroupe(E.unites);
-      m.embuscades.push(i); lancerGroupe(E.unites, E.depuisX, E.depuisY);
-      son('cor'); signaler(`Embuscade ${m.embuscades.length} / ${EMBUSCADES_4.length} : ${compo} ! Protège Pique-Fesses !`);
-    });
+      m.embuscades.push(m.embuscades.length); lancerGroupe(E.unites, E.depuisX, E.depuisY);
+      const suite = EMBUSCADES_4[m.embuscades.length]; m.prochaine = suite ? Math.max(suite.t, m.temps + 30) : null;
+      son('cor'); signaler(`Vague ${m.embuscades.length} / ${EMBUSCADES_4.length} : ${compo} ! Protège Pique-Fesses !`);
+    }
     RECIT_4.forEach((R, i) => { if (!m.recit.includes(i) && distHeros(R) < R.rayon) { m.recit.push(i); dire('Pique-Fesses', R.texte); } });
   },
   etapes: [
@@ -375,13 +379,13 @@ const MISSION_4 = {
   ]
 };
 function preparerMission4() {
-  etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], recit: [], heros: null, boss: null };
+  etat.mission = { numero: 4, etape: 0, demarre: false, temps: 0, embuscades: [], prochaine: EMBUSCADES_4[0].t, recit: [], heros: null, boss: null };
   etat.cristaux = { bleu: 200, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
   etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640));
   construireGrille();
   departLac(7); // 5 + 2 castors (23/12/2026, à la place du convoi de blessés)
   for (const [t, x, y] of [['soldat', 680, 1380], ['soldat', 720, 1380], ['tireur', 680, 1330], ['tireur', 730, 1330], ['tank', 840, 1330]]) etat.unites.push(creerUnite('bleu', t, x, y));
-  const h = creerBoss('bleu', 'piqueCendre', 600, 1410); etat.unites.push(h); etat.mission.heros = h.id;
+  const h = creerBoss('bleu', 'piqueCendre', 420, 1690); /* à l'abri derrière le bastion : les vagues arrivent du nord et de l'est */ etat.unites.push(h); etat.mission.heros = h.id;
   lancerGroupe({ soldat: 3, tireur: 2, tank: 1 }, 2420, 880, false);
   const b = creerBoss('rouge', 'machefer', 2400, 790); etat.unites.push(b); etat.mission.boss = b.id;
 }

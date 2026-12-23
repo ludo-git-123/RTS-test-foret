@@ -96,7 +96,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .menu-pause button{min-height:52px;font:700 17px "Cinzel",serif;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);cursor:pointer}
 .menu-pause button.principal{border-color:var(--or);color:var(--or);background:#2a2219}
 .menu-pause button:hover{border-color:var(--or)}
-body.accueil #hud,body.accueil #panneau,body.accueil #raccourcis{display:none}
+body.accueil #hud,body.accueil #minuteur,body.accueil #panneau,body.accueil #raccourcis{display:none}
 body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radial-gradient(ellipse at 50% 35%,#24301b 0%,#141a10 55%,#080a06 100%)}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--bord);padding-top:18px}
 .tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:12px;background:var(--bouton);border:1px solid var(--bord);color:var(--ink);cursor:pointer;text-align:center}
@@ -166,6 +166,12 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 #parole b{display:block;font:700 14px "Cinzel",serif;color:var(--or);letter-spacing:.03em}
 #parole p{margin:2px 0 0;color:var(--ink);font-size:15px;line-height:1.35}
 #ia.objectif{color:var(--or)}
+#minuteur{position:fixed;top:12px;right:12px;padding:6px 14px;text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
+#minuteur b{display:block;font:700 20px/1.2 "Cinzel",serif;color:var(--or)}
+#minuteur span{display:block;font-size:13px;color:var(--ink)}
+#minuteur span[hidden]{display:none}
+#minuteur.proche span{color:#ff8a6b;font-weight:700}
+@media (max-width:700px){#hud{max-width:calc(100vw - 180px)}}
 #nom-mission{margin-top:3px;font-size:13px;color:var(--ink)}
 #aide-objectif{color:var(--muted);font-size:14px}
 
@@ -267,7 +273,7 @@ body.accueil #menu{background:var(--fond-menu,none) center/cover no-repeat,radia
 .guide-bouton{outline:3px solid #ffd24a!important;outline-offset:2px;animation:guideBouton 1s ease-in-out infinite}
 @keyframes guideBouton{50%{box-shadow:0 0 22px 6px #ffd24a;transform:scale(1.07)}}
 
-body.creatif #hud,body.creatif #raccourcis{display:none}
+body.creatif #hud,body.creatif #minuteur,body.creatif #raccourcis{display:none}
 
 /* Barre de vie du boss (campagne) */
 #barre-boss{position:fixed;top:14px;left:max(50%,640px);transform:translateX(-50%);width:300px;display:none;text-align:center;pointer-events:none;z-index:4}
