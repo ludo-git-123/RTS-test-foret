@@ -67,8 +67,7 @@ const CONFIG = {
     fourrures: { nom: 'Fourrures épaisses',  cout: 175, temps: 40, touche: 'v', famille: 'griffus',  pv: 0.15,                   desc: 'Lynx, ours, gloutons et hiboux : +15 % de PV' },
     piquants:  { nom: 'Piquants trempés',    cout: 150, temps: 35, touche: 'e', famille: 'piquants', degats: 0.2, portee: 15,    desc: 'Porcs-épics : +20 % de dégâts et +15 de portée' },
     piquants2: { nom: 'Piquants de fer',     cout: 250, temps: 50, touche: 'e', famille: 'piquants', degats: 0.2, portee: 15, requiert: 'piquants', desc: 'Porcs-épics : encore +20 % de dégâts et +15 de portée' },
-    cuirasses: { nom: 'Cuirasses de fer',    cout: 200, temps: 45, touche: 'f', armure: 3,                                    desc: 'Tous les combattants subissent 3 dégâts de moins par coup' },
-    haches:    { nom: 'Haches affûtées',     cout: 125, temps: 30, touche: 'x', famille: 'castors',  bonusCapacite: 3, coupe: 0.2, desc: 'Castors : +3 bois par voyage et coupe 20 % plus rapide' },
+    haches:    { nom: 'Haches affûtées',     cout: 125, temps: 30, touche: 'x', famille: 'castors',  bonusCapacite: 2, coupe: 0.25, desc: 'Castors : +2 bois par voyage et coupe 25 % plus rapide' },
     murailles: { nom: 'Murailles de pierre', cout: 200, temps: 45, touche: 'u', tours: 0.3, porteeTours: 40,                  desc: 'Tours de guet : +30 % de dégâts et +40 de portée' }
   },
 
@@ -136,7 +135,7 @@ const CONFIG = {
     reflexion: 0.5,        // l'IA décide toutes les X secondes
     bonusRecolte: 1,       // multiplicateur de récolte de l'IA (difficulté)
     forgeTemps: 240,       // secondes de jeu avant que le bot bâtisse sa forge
-    ordreForge: ['griffes', 'haches', 'piquants', 'fourrures', 'cuirasses', 'griffes2', 'murailles', 'piquants2'] // ordre des améliorations du bot
+    ordreForge: ['griffes', 'haches', 'piquants', 'fourrures', 'griffes2', 'murailles', 'piquants2'] // ordre des améliorations du bot
   },
   // Réglages du bot en escarmouche (ils remplacent ceux de « ia » ci-dessus)
   // Campagne (missions 2 à 6) : force des Ronces. 1 = comme avant ; la mission 1 (tuto) n'est pas touchée

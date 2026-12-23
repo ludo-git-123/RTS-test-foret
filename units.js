@@ -57,6 +57,7 @@ function annulerRecherche(b) {
 function majRecherche(b, dt) {
   if (!b.recherche || b.enChantier) return;
   const A = CONFIG.ameliorations[b.recherche.cle];
+  if (!A) { b.recherche = null; return; } // ancienne sauvegarde : amélioration supprimée du jeu
   if ((b.recherche.progres += dt) < A.temps) return;
   if (!etat.ameliorations) etat.ameliorations = { bleu: [], rouge: [] };
   etat.ameliorations[b.camp].push(b.recherche.cle);
