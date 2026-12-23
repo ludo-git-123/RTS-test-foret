@@ -327,9 +327,9 @@ function preparerMission3() {
 const POINTS_4 = { gue: { x: 1450, y: 1150, nom: 'le Gué des Saules' }, pierre: { x: 2300, y: 820, nom: 'la Pierre-Levée' } };
 // 23/12/2026 : les 3 vagues arrivent à heure fixe (t = secondes de mission), plus selon la marche de Pique-Fesses
 const EMBUSCADES_4 = [ // de la plus petite à la plus grosse
-  { t: 120, depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
-  { t: 200, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } },
-  { t: 280, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }
+  { t: 60,  depuisX: 1750, depuisY: 1700, unites: { soldat: 3, tireur: 1, tank: 1 } },
+  { t: 140, depuisX: 1900, depuisY: 380,  unites: { soldat: 4, tireur: 3 } },
+  { t: 220, depuisX: 1250, depuisY: 600,  unites: { soldat: 4, tireur: 3, tank: 1 } }
 ];
 // Pique-Fesses raconte l'exil en marchant (une ligne à chaque étape du chemin)
 const RECIT_4 = [
@@ -385,7 +385,7 @@ function preparerMission4() {
   construireGrille();
   departLac(7); // 5 + 2 castors (23/12/2026, à la place du convoi de blessés)
   for (const [t, x, y] of [['soldat', 680, 1380], ['soldat', 720, 1380], ['tireur', 680, 1330], ['tireur', 730, 1330], ['tank', 840, 1330]]) etat.unites.push(creerUnite('bleu', t, x, y));
-  const h = creerBoss('bleu', 'piqueCendre', 420, 1690); /* à l'abri derrière le bastion : les vagues arrivent du nord et de l'est */ etat.unites.push(h); etat.mission.heros = h.id;
+  const h = creerBoss('bleu', 'piqueCendre', 600, 1410); /* devant le bastion, face nord-est */ etat.unites.push(h); etat.mission.heros = h.id;
   lancerGroupe({ soldat: 3, tireur: 2, tank: 1 }, 2420, 880, false);
   const b = creerBoss('rouge', 'machefer', 2400, 790); etat.unites.push(b); etat.mission.boss = b.id;
 }
