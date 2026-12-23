@@ -301,13 +301,13 @@ function etatUnite(u) {
 }
 function statsTypeUnite(T, bonus = 0) { // bonus : dégâts gagnés à la Forge
   const d = T.degats + bonus;
-  return carte('Dégâts', bonus ? `${d} <small style="color:var(--or)">(+${bonus})</small>` : d) + carte('Cadence', fmt(T.cadence) + ' s') + carte('DPS', fmt((d / T.cadence).toFixed(1)))
+  return carte('Dégâts', bonus ? `${d} <small style="color:var(--or)">(+${bonus})</small>` : d) + carte('Cadence', fmt(T.cadence) + ' s')
     + carte('Portée', T.portee) + carte('Vitesse', T.vitesse) + carte('Vision', T.vision) + (T.cout ? carte('Coût', prix(T.cout)) : '');
 }
 function statsHeros(u) { // l'écureuil : ses vraies valeurs dans cette mission (points, augmentation, Forge, Rage), avec le bonus en or
   const T = CONFIG.unites.heros, f1 = v => fmt(+v.toFixed(1)), plus = v => v > .04 ? ` <small style="color:var(--or)">(+${f1(v)})</small>` : '';
   const d = (T.degats + bonusDegats(u.camp, u.type)) * (u.kDeg || 1), cad = T.cadence * (u.rage > 0 ? CONFIG.heros.rage.cadence : 1), po = T.portee + (u.bonusPortee || 0);
-  return carte('Dégâts', f1(d) + plus(d - T.degats)) + carte('Cadence', fmt(cad) + ' s') + carte('DPS', f1(d / cad)) + carte('Portée', po + plus(po - T.portee))
+  return carte('Dégâts', f1(d) + plus(d - T.degats)) + carte('Cadence', fmt(cad) + ' s') + carte('Portée', po + plus(po - T.portee))
     + carte('Regen', f1((u.regen ?? CONFIG.heros.regen) * 100) + ' %/s') + carte('Vitesse', T.vitesse) + carte('Vision', T.vision);
 }
 function ficheUnite(u, ennemi) {
@@ -315,7 +315,7 @@ function ficheUnite(u, ennemi) {
   const nom = u.chef ? `${bossDe(u).nom}, ${bossDe(u).titre}` : `${u.nom ? u.nom + ' · ' : ''}${T.nom}`;
   return `<div class="titre${ennemi ? ' ennemi' : ''}"><div>${img((u.skin ? 'sk-' + u.skin + '-' : '') + (ennemi ? 'r-' : '') + u.type)}${ennemi ? 'Ennemi · ' : ''}${nom}</div><span>${etatUnite(u)}</span></div>
     <div class="astuce">${u.chef ? bossDe(u).desc : T.role}${titre ? ` · <b style="color:var(--or)">${titre}</b>` : ''}</div>${barreVieHTML(u.pv, pvMax(u))}
-    <dl class="stats">${carte('PV', `${Math.ceil(u.pv)} / ${pvMax(u)}`)}${carte('Abattus', u.victimes || 0)}${u.type === 'heros' ? statsHeros(u) : statsTypeUnite(T, bonusDegats(u.camp, u.type))}</dl>`;
+    <dl class="stats">${carte('PV', `${Math.ceil(u.pv)}/${pvMax(u)}`)}${carte('Abattus', u.victimes || 0)}${u.type === 'heros' ? statsHeros(u) : statsTypeUnite(T, bonusDegats(u.camp, u.type))}</dl>`;
 }
 function ficheBatiment(b, ennemi) {
   const T = CONFIG.batiments[b.type];
@@ -456,7 +456,7 @@ function majInterface(dt) {
       } else html += `<div class="astuce">Clic droit sur un ennemi : attaquer</div>`;
       if (hs) { const R = CONFIG.heros.rage, pret = !(hs.rageRecharge > 0);
         html += `<div class="prod"><button type="button" data-rage="1" class="${pret ? '' : 'cher'}">${img('heros')}<span>${hs.rage > 0 ? 'En rage !' : 'Rage'}</span><small>${hs.rage > 0 ? `encore ${Math.ceil(hs.rage)} s` : pret ? `${R.duree} s` : `prête dans ${Math.ceil(hs.rageRecharge)} s`}</small><kbd>${R.touche.toUpperCase()}</kbd></button></div>
-          <div class="astuce">Rage : ${hs.nom} frappe deux fois plus vite et encaisse deux fois mieux pendant ${R.duree} s</div>`; }
+          <div class="astuce">Rage : frappe 2× plus vite, subit 2× moins</div>`; }
     }
   } else if (insVisible) {
     sig = `i${ins.id}|${Math.ceil(ins.pv)}|${estBat(ins) ? Math.floor(ins.construction) : etatUnite(ins)}`;

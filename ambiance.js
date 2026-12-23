@@ -459,7 +459,7 @@ function texteInfo(cle, batiment) {
     return `<b>${B.nom}</b><span>${B.role}</span><span>PV ${B.pv} · Vision ${B.vision}${B.degats ? ` · Dégâts ${B.degats} · Portée ${B.portee}` : ''}${B.population ? ` · +${B.population} population` : ''}</span><span>${prix(B.cout)} · ${B.temps} s de construction</span>`;
   }
   const U = CONFIG.unites[cle];
-  return `<b>${U.nom}</b><span>${U.role}</span><span>PV ${U.pv} · Dégâts ${U.degats} · DPS ${fmt((U.degats / U.cadence).toFixed(1))}</span><span>Portée ${U.portee} · Vitesse ${U.vitesse} · Vision ${U.vision}</span><span>${prix(U.cout)} · ${U.temps} s d'entraînement</span>`;
+  return `<b>${U.nom}</b><span>${U.role}</span><span>PV ${U.pv} · Dégâts ${U.degats} · Cadence ${fmt(U.cadence)} s</span><span>Portée ${U.portee} · Vitesse ${U.vitesse} · Vision ${U.vision}</span><span>${prix(U.cout)} · ${U.temps} s d'entraînement</span>`;
 }
 function montrerInfo(e) {
   const b = e.target.closest && e.target.closest('[data-prod],[data-construire]');
