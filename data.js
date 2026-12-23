@@ -206,7 +206,7 @@ const CONFIG = {
     piqueCendre: { nom: 'Pique-Fesses', titre: 'héros du Lac',              type: 'tank',   pv: 1500, degats: 1.2,  echelle: 1.05, skin: 'herisson',
                    desc: 'Le vieux hérisson, héros du clan du Lac. S’il tombe, la mission est perdue.' },
     ecailleNoire:{ nom: 'Mamie Venin', titre: 'la vipère exilée',         type: 'soldat', pv: 3000, degats: 2.0,  echelle: 1.6,  skin: 'vipere', poison: true, libre: true,
-                   desc: 'Une vipère rapide et rancunière. Sa morsure empoisonne. Elle se soigne tant qu’un cœur de ronces tient, et disparaît parfois dans les ronces.' },
+                   desc: 'Une vipère rapide et rancunière. Sa morsure empoisonne. À la moitié de sa vie, elle appelle 5 ensorcelés et s’enfuit se soigner auprès d’un cœur de ronces.' },
     gueuleDeVase:{ nom: 'Prince Pustule', titre: 'gardien du marais',       type: 'tireur', pv: 2200, degats: 1.8,  echelle: 1.7,  skin: 'crapaud', flaque: true,
                    desc: 'Un crapaud géant, fidèle à la vipère. Il crache un venin qui laisse des flaques toxiques.' },
     mereRonce:   { nom: 'La Mère-Ronce', titre: 'racine de la malédiction', type: 'tank',   pv: 2000, /* 3500 → 2000 (23/12/2026) */ degats: 0,    echelle: 2.3,  skin: 'roncier', fixe: true, passif: true,

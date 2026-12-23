@@ -458,8 +458,40 @@ function preparerMission5() {
 // =====================================================================
 const COEURS_6 = [{ x: 1380, y: 340 }, { x: 2020, y: 340 }, { x: 1700, y: 600 }]; // un peu plus loin du bord après le recadrage (21/12/2026)
 const REPAIRE_6 = { x: 1700, y: 340 };
-const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, soin: 14 /* PV par seconde et par cœur */, tp: 24 /* s entre deux disparitions */, retraitSoldats: { 3: 2, 5: 1, 6: 2 } /* soldats en moins : vague 3 (−2), vague 5 (−1), vague 6 (−2) */, apresVague: 7, apresTroupe: { soldat: 4, tireur: 4, tank: 2, ratel: 3 } /* à partir de la vague 7 : 3 soldats, et le reste comme à la vague 6 (sans croissance) */ };
+const CF_6 = { premiere: 110, intervalle: 95, premiereTroupe: { soldat: 4, tireur: 3, tank: 1, ratel: 2 } /* 1re sortie renforcée, 2 gloutons (20/12/2026) */, groupe: { soldat: 3, tireur: 2, tank: 1, ratel: 1 }, sortie: { x: 1700, y: 420 }, retraitSoldats: { 3: 2, 5: 1, 6: 2 } /* soldats en moins : vague 3 (−2), vague 5 (−1), vague 6 (−2) */, apresVague: 7, apresTroupe: { soldat: 4, tireur: 4, tank: 2, ratel: 3 } /* à partir de la vague 7 : 3 soldats, et le reste comme à la vague 6 (sans croissance) */ };
 const coeursVivants = () => etat.mission.coeurs.filter(id => trouver(id)).length;
+// 23/12/2026 : Mamie Venin ne se téléporte plus. À la moitié de sa vie, elle appelle 5 ensorcelés et s'enfuit vers le cœur vivant le plus proche,
+// où elle regagne FUITE_6.soin de sa vie par seconde. Cœur détruit : elle file vers le suivant. Plus de cœur : plus de soin. Guérie : elle revient se battre.
+const FUITE_6 = { seuil: .5, soin: .02, vitesse: 2, distance: 75, portee: 130, appel: ['soldat', 'soldat', 'tireur', 'tireur', 'tank'] };
+function majFuiteMamie(m, e, dt) {
+  if (e.pv <= 0) return;
+  const coeur = () => m.coeurs.map(trouver).filter(Boolean).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
+  const partir = c => { e.fuite = c.id; if (e.kVitAvant == null) e.kVitAvant = e.kVit || 1; e.kVit = Math.max(FUITE_6.vitesse, e.kVitAvant); e.chemin = []; e.ordres = []; };
+  const finir = () => { e.fuite = null; e.traverse = false; e.deplacement = false; e.chemin = []; if (e.kVitAvant != null) e.kVit = e.kVitAvant; e.kVitAvant = null; };
+  if (!e.fuite) {
+    if (e.pv >= e.pvMax * FUITE_6.seuil || !e.phase2) return; // phase2 : le cri de la mi-vie (missions.js) passe d'abord
+    const c = coeur(); if (!c && m.appel) return;
+    m.appel = true;
+    FUITE_6.appel.forEach((t, i) => { const u = creerUnite('rouge', t, clamp(e.x + (i - 2) * 42, BX0 + 30, BX1 - 30), clamp(e.y + 60, BY0 + 30, BY1 - 30)); u.vague = true; etat.unites.push(u); }); // toujours 5, sans renforts
+    signaler(`Mamie Venin appelle ${FUITE_6.appel.length} ensorcelés${c ? ' et s’enfuit se soigner vers un cœur de ronces' : ''} !`, true);
+    if (c) partir(c);
+    return;
+  }
+  let c = trouver(e.fuite);
+  if (!c) { // son cœur vient d'être détruit
+    c = coeur();
+    if (!c) { finir(); e.vague = true; signaler('Plus aucun cœur de ronces : Mamie Venin ne peut plus se soigner !', true); return; }
+    partir(c); signaler('Mamie Venin file vers un autre cœur de ronces !', true);
+  }
+  e.poursuite = null; e.arret = 0;
+  const d = Math.hypot(c.x - e.x, c.y - e.y), loin = d > FUITE_6.portee;
+  e.traverse = loin; // en fuite, elle passe entre les pattes des animaux
+  if (loin) { e.deplacement = true; if (!e.chemin.length) allerA(e, c.x + (e.x - c.x) / d * FUITE_6.distance, c.y + (e.y - c.y) / d * FUITE_6.distance); return; }
+  if (!e.chemin.length) e.deplacement = false; // arrivée : elle mord ceux qui s'approchent
+  e.pv = Math.min(e.pvMax, e.pv + e.pvMax * FUITE_6.soin * dt);
+  if ((e.tSoin = (e.tSoin || 0) - dt) <= 0) { e.tSoin = 1; effets.push({ type: 'texte', texte: '+' + Math.round(e.pvMax * FUITE_6.soin), x: e.x, y: e.y - 40, t: 1, max: 1 }); }
+  if (e.pv >= e.pvMax) { finir(); const p = plusProcheUnite(e.x, e.y, 'bleu', 700); if (p) e.poursuite = p.id; signaler('Mamie Venin est guérie et revient se battre !', true); }
+}
 const MISSION_6 = {
   numero: 6, carte: 'citadelle', preparer: () => preparerMission6(),
   titre: 'Le Cœur des Ronces', genre: 'Assaut final', // genre : le type de mission, affiché au briefing et dans la liste des chapitres
@@ -476,17 +508,7 @@ const MISSION_6 = {
     const m = etat.mission; m.temps += dt;
     const e = trouver(m.boss);
     if (e) {
-      const n = coeursVivants();
-      if (n > 0 && e.pv < e.pvMax) e.pv = Math.min(e.pvMax, e.pv + CF_6.soin * n * dt); // les cœurs la soignent
-      if ((m.tpDans -= dt) <= 0) { // elle disparaît dans les ronces et ressort ailleurs
-        m.tpDans = m.tpRapide ? CF_6.tp * 0.55 : CF_6.tp;
-        const lieux = [REPAIRE_6, ...COEURS_6];
-        const p = lieux[Math.floor(Math.random() * lieux.length)];
-        effets.push({ type: 'pouf', x: e.x, y: e.y, r: 40, couleur: '#2a2230', t: .8, max: .8 });
-        e.x = p.x + (Math.random() - .5) * 60; e.y = p.y + 70 + Math.random() * 40; e.chemin = []; e.poursuite = null;
-        effets.push({ type: 'pouf', x: e.x, y: e.y, r: 40, couleur: '#2a2230', t: .8, max: .8 });
-        signaler('Mamie Venin disparaît dans les ronces… et ressort ailleurs !');
-      }
+      majFuiteMamie(m, e, dt);
     }
     if (m.temps >= m.prochaine && e) { // sorties des ensorcelés
       const retrait = CF_6.retraitSoldats[(m.sorties || 0) + 1]; // soldats en moins dans certaines vagues (numéro de la vague)
@@ -498,16 +520,16 @@ const MISSION_6 = {
   },
   etapes: [
     { texte: 'Brise les 3 cœurs de ronces', progres: () => `${3 - coeursVivants()} / 3`,
-      aide: () => `Chaque cœur soigne Mamie Venin. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Miel-de-Guerre, le Glouton Boulimique et Pique-Fesses se battent avec toi : sélectionne-les comme tes autres animaux.`,
+      aide: () => `À la moitié de sa vie, Mamie Venin s’enfuit se soigner auprès d’un cœur : sans cœur, plus de soin. Prochaine sortie d’ensorcelés dans ${Math.max(0, Math.ceil(etat.mission.prochaine - etat.mission.temps))} s. Miel-de-Guerre, le Glouton Boulimique et Pique-Fesses se battent avec toi : sélectionne-les comme tes autres animaux.`,
       fini: () => coeursVivants() === 0 },
     { texte: 'Affronte Mamie Venin (elle sera libérée)', progres: () => pvBoss(etat.mission.boss),
-      aide: 'Sa morsure empoisonne et elle disparaît parfois dans les ronces. Encercle-la quand elle revient, concentre les coups sur elle. À 0 PV, elle ne meurt pas : elle lève la malédiction.',
+      aide: 'Sa morsure empoisonne. Sans cœur de ronces, elle ne peut plus se soigner : concentre les coups sur elle. À la moitié de sa vie, elle appelle 5 ensorcelés. À 0 PV, elle ne meurt pas : elle lève la malédiction.',
       debut: () => { const e = trouver(etat.mission.boss); if (e) e.vague = true; dire('Mamie Venin', 'Vous m’avez tout pris. Venez donc !'); },
       fini: () => !bossVivant(etat.mission.boss) }
   ]
 };
 function preparerMission6() {
-  etat.mission = { numero: 6, etape: 0, demarre: false, temps: 0, prochaine: tVague(CF_6.premiere), tpDans: CF_6.tp, coeurs: [], boss: null };
+  etat.mission = { numero: 6, etape: 0, demarre: false, temps: 0, prochaine: tVague(CF_6.premiere), coeurs: [], boss: null };
   etat.cristaux = { bleu: 400, rouge: 0 }; // bois de départ (−50 % le 20/12/2026)
   etat.batiments.push(creerBatiment('bleu', 'qg', 490, 1580), creerBatiment('bleu', 'caserne', 680, 1640), creerBatiment('bleu', 'usine', 880, 1580),
     creerBatiment('bleu', 'habitat', 780, 1440), creerBatiment('bleu', 'habitat', 490, 1685), creerBatiment('bleu', 'forge', 620, 1440));

@@ -42,7 +42,7 @@ const PHASES_BOSS = {
   grondebois:   { cri: 'Miel-de-Guerre rugit : ses yeux deviennent rouge sang !', dit: ['Miel-de-Guerre', 'GRAAAH !'], kVit: 1.3, kDeg: 1.3, renfort: { soldat: 3, tireur: 2 } },
   machefer:     { cri: 'Le Glouton Boulimique entre en furie !', dit: ['Le Glouton Boulimique', 'Je n’ai peur de rien !'], kVit: 1.35, kDeg: 1.25, renfort: { soldat: 2, ratel: 1 } },
   gueuleDeVase: { cri: 'Prince Pustule gonfle et crache du venin partout !', dit: ['Prince Pustule', 'Croââ ! Elle n’a rien fait… elle n’a rien fait !'], kDeg: 1.2, renfort: { soldat: 2, tireur: 2 }, flaques: 6 },
-  ecailleNoire: { cri: 'Mamie Venin hurle : les ronces répondent à son appel !', dit: ['Mamie Venin', 'Assez ! Ronces, à moi !'], kVit: 1.25, kDeg: 1.25, renfort: { soldat: 3, tireur: 3, tank: 1 }, flaques: 5, teleporteFréquent: true }
+  ecailleNoire: { cri: 'Mamie Venin hurle : les ronces répondent à son appel !', dit: ['Mamie Venin', 'Assez ! Ronces, à moi !'], kVit: 1.25, kDeg: 1.25, flaques: 5 /* ses 5 ensorcelés et sa fuite : majFuiteMamie, campagne.js */ }
 };
 function phaseBoss(u) {
   const P = PHASES_BOSS[u.chef]; if (!P) return;
@@ -51,7 +51,6 @@ function phaseBoss(u) {
   if (P.kDeg) u.kDeg = (u.kDeg || 1) * P.kDeg;
   if (P.renfort) lancerGroupe(P.renfort, u.x, u.y + 90);
   for (let i = 0; i < (P.flaques || 0); i++) { const a = i / P.flaques * Math.PI * 2; (etat.flaques || (etat.flaques = [])).push({ x: u.x + Math.cos(a) * 130, y: u.y + Math.sin(a) * 100, r: 48, t: 8, max: 8, camp: u.camp }); }
-  if (P.teleporteFréquent && etat.mission) etat.mission.tpRapide = true;
   effets.push({ type: 'onde', x: u.x, y: u.y, r: 160, t: .8, max: .8 }, { type: 'echo', x: u.x, y: u.y, r: 120, t: 1.2, max: 1.2 });
   son('rugit', u.x, u.y); secouer(6); signaler(P.cri, true);
   if (P.dit) dire(P.dit[0], P.dit[1]);

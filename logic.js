@@ -71,9 +71,9 @@ function mettreAJour(dt) {
   const us = etat.unites;
   for (let i = 0; i < us.length; i++) {
     const a = us[i], ra = CONFIG.unites[a.type].rayon;
-    if (CONFIG.unites[a.type].vole || a.esprit > 0) continue; // les oiseaux passent au-dessus ; le Grand Esprit traverse les animaux
+    if (CONFIG.unites[a.type].vole || a.esprit > 0 || a.traverse) continue; // les oiseaux passent au-dessus ; le Grand Esprit traverse les animaux
     for (let j = i + 1; j < us.length; j++) {
-      const b = us[j]; if (CONFIG.unites[b.type].vole || b.esprit > 0) continue;
+      const b = us[j]; if (CONFIG.unites[b.type].vole || b.esprit > 0 || b.traverse) continue;
       const mini = ra + CONFIG.unites[b.type].rayon;
       let dx = b.x - a.x, dy = b.y - a.y;
       if (Math.abs(dx) >= mini || Math.abs(dy) >= mini) continue;
